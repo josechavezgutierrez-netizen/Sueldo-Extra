@@ -537,7 +537,7 @@ function comboDayRow(o){const pct=Math.round(o.w/o.n*100),worst=o.fa!==o.fb?(o.f
 
 /* ---------- cálculos ---------- */
 const betsOfAttempt=a=>ST.bets.filter(b=>b.attemptId===a.id);
-const settled=b=>b.status==="ganada"||b.status==="perdida";
+const settled=b=>b.status==="ganada"||b.status==="perdida"||b.status==="retirada";
 function attemptBal(a){let s=a.capital;for(const b of betsOfAttempt(a))if(settled(b))s+=b.ret-b.stake;
   for(const mv of ST.moves){if(mv.from!==a.id)continue;if(mv.type==="traspaso"||mv.type==="salida")s-=mv.amount}return r2(s)}
 function suggestStake(m,bal){if(m==="walter")return bal<100?Math.floor(bal/10+1e-9)*10:Math.floor(bal/20+1e-9)*20;return r2(bal)}
@@ -577,7 +577,7 @@ function aliveOthers(m){const o=[];for(const k of["tommy","walter"])if(k!==m&&li
   if(m!=="ragnar"&&ragnarAlive())o.push(M.ragnar.name);return o}
 
 function pickStats(p){let u=p.baseUsed||0,h=p.baseHit||0,f=(p.baseUsed||0)-(p.baseHit||0);
-  for(const b of ST.bets){if(!settled(b))continue;for(const l of b.legs)if(!l.imp&&l.pickId===p.id){u++;if(l.ok===true)h++;if(l.ok===false)f++}}
+  for(const b of ST.bets){if(!settled(b))continue;for(const l of b.legs)if(!l.imp&&l.pickId===p.id&&!(b.status==="retirada"&&l.ok==null)){u++;if(l.ok===true)h++;if(l.ok===false)f++}}
   return{u,h,f,pct:u?Math.round(h/u*100):null}}
 
 /* ---------- consejo de reinicio ---------- */
@@ -719,7 +719,7 @@ function guessTipo(text,player){const t=(text||"").toLowerCase();
 const ptipo=p=>p.tipo||guessTipo(p.text,p.player);
 const isTpl=p=>/__/.test(p.text||"");
 function lineStats(p,ln){let u=0,h=0;const b=p.baseLines&&p.baseLines[ln];if(b){u+=b.u||0;h+=b.h||0}
-  for(const bt of ST.bets){if(!settled(bt))continue;for(const l of bt.legs)if(l.pickId===p.id&&String(l.linea)===String(ln)&&!l.imp){u++;if(l.ok===true)h++}}return{u,h}}
+  for(const bt of ST.bets){if(!settled(bt))continue;for(const l of bt.legs)if(l.pickId===p.id&&String(l.linea)===String(ln)&&!l.imp&&!(bt.status==="retirada"&&l.ok==null)){u++;if(l.ok===true)h++}}return{u,h}}
 function seasonRate(p,ln){const k=tkey(p.teamId),T=SP&&SP.teams&&SP.teams[k];if(!T)return null;const txt=(p.text||"").replace("__",ln);let n=0,y=0;
   for(const e of T.events||[]){if(!e.done)continue;const a=numv(e.ms),b=numv(e.os);if(a==null||b==null)continue;const r=evalLeg(txt,a,b);if(r==null)return null;n++;if(r)y++}return n?{n,y}:null}
 function pickStatsHtml(p,ln){const d=UI.draft,g=d&&gameOn(p.teamId,d.date),ri=g&&rivalInfo(g),tp=ptipo(p),txt=isTpl(p)?p.text.replace("__",ln):p.text;let h="";
@@ -1005,7 +1005,7 @@ function rickDetail(){const r=rickStats();
    <div class="row" style="margin-top:10px"><button class="btn pri" data-act="rickbet">Apostar con Cabo</button><button class="btn" data-act="editsaldo">${IC.pen} Editar saldo</button></div><h2>Apuestas</h2>`;
   if(!r.rb.length)return h+`<p class="muted">Todavía no hay apuestas con Cabo.</p>`;
   h+=`<ul class="lad" style="--c:var(--rick)">`;
-  r.rb.slice().reverse().forEach(b=>{h+=`<li><span class="d small" style="font-size:14px">${esc(b.date?b.date.slice(5).split("-").reverse().join("/"):"")}</span><div>${money(b.stake)} a ${b.cuota.toFixed(2)}<div class="det">${b.sonadora?"✨ Soñadora":esc(b.legs.map(l=>l.text+(l.ok===false?" ✗":"")).join(" · "))}</div>${settled(b)?`<button class="link" style="font-size:13px;margin-top:4px" data-act="editbet" data-id="${b.id}">Editar</button>`:""}</div><span class="small ${b.status==="ganada"?"pos":b.status==="perdida"?"neg":"muted"}">${b.status==="ganada"?signed(b.ret-b.stake):b.status==="perdida"?signed(-b.stake):"En juego"}</span></li>`});
+  r.rb.slice().reverse().forEach(b=>{h+=`<li><span class="d small" style="font-size:14px">${esc(b.date?b.date.slice(5).split("-").reverse().join("/"):"")}</span><div>${money(b.stake)} a ${b.cuota.toFixed(2)}<div class="det">${b.sonadora?"✨ Soñadora":esc(b.legs.map(l=>l.text+(l.ok===false?" ✗":"")).join(" · "))}</div>${settled(b)?`<button class="link" style="font-size:13px;margin-top:4px" data-act="editbet" data-id="${b.id}">Editar</button>`:""}</div><span class="small ${b.status==="ganada"?"pos":b.status==="perdida"||b.status==="retirada"?"neg":"muted"}">${b.status==="ganada"?signed(b.ret-b.stake):b.status==="retirada"?"Retiró "+signed(b.ret-b.stake):b.status==="perdida"?signed(-b.stake):"En juego"}</span></li>`});
   return h+`</ul>`}
 function ragnarCard(){const f=ragnarFund(),alive=ragnarAlive();
   return`<div class="met" style="--c:var(--ragnar)" data-act="detail" data-id="ragnar" role="button" tabindex="0"><div class="met-h"><span class="met-name">Rico</span><span class="pill ${alive?"vivo":"caido"}">La caja</span></div>
@@ -1020,7 +1020,7 @@ function pendCard(b){
      <button class="tog ${l.ok===true?"on-ok":""}" data-act="leg" data-id="${b.id}" data-i="${i}" data-v="1" aria-label="Se cumplió">✓</button>
      <button class="tog ${l.ok===false?"on-no":""}" data-act="leg" data-id="${b.id}" data-i="${i}" data-v="0" aria-label="Falló">✗</button></li>`).join("")}</ul>
    <label class="f">Cobro real si ganó</label><input class="in" type="text" inputmode="decimal" autocomplete="off" value="${r.ret}" data-bind="ret" data-id="${b.id}">
-   <div class="row" style="margin-top:12px"><button class="btn win" data-act="settle" data-id="${b.id}" data-v="ganada">Ganó</button><button class="btn loss" data-act="settle" data-id="${b.id}" data-v="perdida">Perdió</button><button class="link" data-act="delbet" data-id="${b.id}" style="margin-left:auto">Borrar</button></div></div>`}
+   <div class="row" style="margin-top:12px"><button class="btn win" data-act="settle" data-id="${b.id}" data-v="ganada">Ganó</button><button class="btn loss" data-act="settle" data-id="${b.id}" data-v="perdida">Perdió</button><button class="btn" data-act="cashout" data-id="${b.id}">Retiró</button><button class="link" data-act="delbet" data-id="${b.id}" style="margin-left:auto">Borrar</button></div></div>`}
 
 const INFO={"tommy": "Un camino que se repite. Skipper: de $50 a $150. Kowalski: de $150 a $250. Los dos apuestan a la cuota del día (según cuántos principales juegan y el color de cada rival). Al llegar a $250 se divide: $150 pasan a Cabo, que sube hasta tu meta, y el resto vuelve a empezar el camino. Cuando el camino vuelve a $250, Cabo se retira esté donde esté y se divide otra vez. Si cae Cabo, el camino sigue; si cae el camino, Cabo sigue.", "walter": "De $50 a $100 subes de $10 en $10; desde $100, de $20 en $20. Lo que sobra va a Rico.", "ragnar": "La caja: aquí llega lo que sobra de Skipper y Kowalski. Apuestas a tus equipos con $3, $5 o $10.", "rick": "Libre: sin meta ni cuota. Apuesta con el saldo disponible y lo ganado regresa ahí."};
 function viewDetail(m){
@@ -1034,7 +1034,7 @@ function viewDetail(m){
   const a=liveAttempt(m);
   if(a){const bal=attemptBal(a),bs=betsOfAttempt(a);
     h+=`<p class="muted">Intento ${a.n} desde ${esc(fmtDate(a.start))}. Saldo ${money(bal)}.</p><ul class="lad" style="--c:${M[m].c}">`;
-    bs.forEach((b,i)=>{h+=`<li><span class="d">${i+1}</span><div>${money(b.stake)} → ${money(b.status==="ganada"?b.ret:b.stake*b.cuota)} <span class="muted small">cuota ${b.cuota.toFixed(2)}</span><div class="det">${esc(b.legs.map(l=>l.text).join(" · "))||"sin picks"}</div></div><span class="${b.status==="ganada"?"pos":b.status==="perdida"?"neg":"muted"} small">${b.status==="ganada"?"Ganó":b.status==="perdida"?"Perdió":"En juego"}</span></li>`});
+    bs.forEach((b,i)=>{h+=`<li><span class="d">${i+1}</span><div>${money(b.stake)} → ${money(b.status==="ganada"?b.ret:b.stake*b.cuota)} <span class="muted small">cuota ${b.cuota.toFixed(2)}</span><div class="det">${esc(b.legs.map(l=>l.text).join(" · "))||"sin picks"}</div></div><span class="${b.status==="ganada"?"pos":b.status==="perdida"||b.status==="retirada"?"neg":"muted"} small">${b.status==="ganada"?"Ganó":b.status==="retirada"?"Retiró "+money(b.ret):b.status==="perdida"?"Perdió":"En juego"}</span></li>`});
     let cur=bal;const start=bs.length+1;
     if(m==="tommy"){const end=a.cabo?(a.meta||cur):P().k;if(!pendingOf(m).length){let dt=parseISO(todayISO()),d=start;while(cur<end-1e-9&&d<start+60){if(ST.settings.descanso!=null&&ST.settings.descanso!==""&&dt.getDay()===+ST.settings.descanso){dt.setDate(dt.getDate()+1);continue}const ds=toISO(dt),tg=camTarget(cur,ds,a);h+=`<li class="fut"><span class="d">${d}</span><div>${money(cur)} → ${money(tg)} <span class="small">cuota ${Math.min(camCuota(cur,ds,a),ceil2(tg/cur)).toFixed(2)} · ${FN[camFb(cur,a)]} · ${esc(dt.toLocaleDateString("es-SV",{weekday:"short",day:"numeric"}))}</span></div><span class="small">meta</span></li>`;cur=tg;d++;dt.setDate(dt.getDate()+1)}}}
     else if(!pendingOf(m).length)for(let d=start;d<=ST.settings.maxDias;d++){const tg=targetFor(m,cur);h+=`<li class="fut"><span class="d">${d}</span><div>${money(cur)} → ${money(tg)} <span class="small">cuota ${minCuota(m,cur).toFixed(2)}</span></div><span class="small">meta</span></li>`;cur=tg}
@@ -1044,7 +1044,7 @@ function viewDetail(m){
     prev.forEach(x=>{const bs=betsOfAttempt(x),lost=bs.find(b=>b.status==="perdida");const peak=Math.max(x.capital,...bs.filter(b=>b.status==="ganada").map(b=>b.target?Math.min(b.ret,b.target):b.ret));const open=!!UI.hist[x.id];
       h+=`<div class="card"><div class="met-h"><h3>${x.method==="tommy"?(x.camino?"Ciclo":"Intento")+" "+x.n+(x.camino?"":" · Skipper"):"Intento "+x.n}</h3><span class="pill ${x.status}">${attLabel(x)}</span></div>
       <p class="small" style="margin:6px 0 0">Del ${esc(fmtDate(x.start))}${x.end?" al "+esc(fmtDate(x.end)):""}. Arrancó con ${money(x.capital)}, llegó a ${money(peak)} en ${bs.filter(b=>b.status==="ganada").length} días ganados.</p>
-      ${open?`<ul class="hist">${bs.map((b,i)=>`<li><span class="num" style="color:${M[m].c}">${i+1}</span><div>${money(b.stake)} → ${money(b.status==="ganada"?(b.target?Math.min(b.ret,b.target):b.ret):b.stake*b.cuota)} <span class="muted">a ${b.cuota.toFixed(2)}</span><div class="det">${esc(b.legs.map(l=>l.text+(l.ok===false?" ✗":"")).join(" · ")||"sin picks")}</div></div><span class="${b.status==="ganada"?"pos":"neg"}">${b.status==="ganada"?"Ganó":"Perdió"}</span></li>`).join("")}</ul>`:
+      ${open?`<ul class="hist">${bs.map((b,i)=>`<li><span class="num" style="color:${M[m].c}">${i+1}</span><div>${money(b.stake)} → ${money(b.status==="ganada"?(b.target?Math.min(b.ret,b.target):b.ret):b.stake*b.cuota)} <span class="muted">a ${b.cuota.toFixed(2)}</span><div class="det">${esc(b.legs.map(l=>l.text+(l.ok===false?" ✗":"")).join(" · ")||"sin picks")}</div></div><span class="${b.status==="ganada"?"pos":"neg"}">${b.status==="ganada"?"Ganó":b.status==="retirada"?"Retiró "+money(b.ret):"Perdió"}</span></li>`).join("")}</ul>`:
         lost?`<p class="small" style="margin:6px 0 0"><b>Lo tumbó el día ${bs.indexOf(lost)+1}:</b> ${esc(lost.legs.filter(l=>l.ok!==true).map(l=>l.text).join(" · ")||lost.legs.map(l=>l.text).join(" · "))}</p>`:""}
       ${bs.length?`<button class="link" style="margin-top:8px" data-act="toghist" data-id="${x.id}">${open?"Ocultar días":"Ver intento completo ("+bs.length+" días)"}</button>`:`<button class="link" style="margin-top:8px;color:var(--loss)" data-act="delattempt" data-id="${x.id}">Borrar este intento (no tiene apuestas)</button>`}</div>`})}
   return h}
@@ -1056,7 +1056,7 @@ function ragnarDetail(){
    <h2>Por equipo</h2><div class="scroll"><table class="t"><tr><th>Equipo</th><th class="r">Apuestas</th><th class="r">Ganadas</th><th class="r">Te falló</th></tr>`;
   Object.entries(per).sort((a,b)=>b[1].n-a[1].n).forEach(([t,o])=>{h+=`<tr><td>${tname(t)||esc(t)}</td><td class="r">${o.n}</td><td class="r">${o.w}</td><td class="r ${o.f?"neg":""}">${o.f}</td></tr>`});
   h+=`</table></div><h2>Apuestas</h2><ul class="lad" style="--c:var(--ragnar)">`;
-  rb.slice().reverse().forEach(b=>{h+=`<li><span class="d small" style="font-size:14px">${esc(b.date?b.date.slice(5).split("-").reverse().join("/"):"")}</span><div>${money(b.stake)} a ${b.cuota.toFixed(2)}<div class="det">${b.sonadora?"✨ Soñadora":esc(b.legs.map(l=>l.text+(l.ok===false?" ✗":"")).join(" · "))}</div>${settled(b)?`<button class="link" style="font-size:13px;margin-top:4px" data-act="editbet" data-id="${b.id}">Editar</button>`:""}</div><span class="small ${b.status==="ganada"?"pos":b.status==="perdida"?"neg":"muted"}">${b.status==="ganada"?signed(b.ret-b.stake):b.status==="perdida"?signed(-b.stake):"En juego"}</span></li>`});
+  rb.slice().reverse().forEach(b=>{h+=`<li><span class="d small" style="font-size:14px">${esc(b.date?b.date.slice(5).split("-").reverse().join("/"):"")}</span><div>${money(b.stake)} a ${b.cuota.toFixed(2)}<div class="det">${b.sonadora?"✨ Soñadora":esc(b.legs.map(l=>l.text+(l.ok===false?" ✗":"")).join(" · "))}</div>${settled(b)?`<button class="link" style="font-size:13px;margin-top:4px" data-act="editbet" data-id="${b.id}">Editar</button>`:""}</div><span class="small ${b.status==="ganada"?"pos":b.status==="perdida"||b.status==="retirada"?"neg":"muted"}">${b.status==="ganada"?signed(b.ret-b.stake):b.status==="retirada"?"Retiró "+signed(b.ret-b.stake):b.status==="perdida"?signed(-b.stake):"En juego"}</span></li>`});
   return h+`</ul>`}
 
 /* ---- apostar ---- */
@@ -1143,7 +1143,7 @@ function viewTeam(id){const t=team(id),r=recCalc(id),note=ST.records&&ST.records
   h+=bs.length?`<div class="card">${bs.map(b=>{const ls=b.legs.filter(l=>l.teamId===id),sc=b.scores&&b.scores[id];
     return`<div class="ev"><span class="muted">${esc(b.date?b.date.slice(5).split("-").reverse().join("/"):"")}</span><span>${ls.map(l=>esc(l.text)+(l.ok===true?' <span class="pos">✓</span>':l.ok===false?' <span class="neg">✗</span>':"")).join("<br>")}
       <div class="muted" style="font-size:12px">${esc(M[b.method]?.name||"")} · ${sc?esc(sc):`<button class="link" style="font-size:12px" data-act="setscore" data-id="${b.id}" data-t="${id}">anotar resultado</button>`}</div></span>
-      <b class="${b.status==="ganada"?"pos":b.status==="perdida"?"neg":"muted"} small">${b.status==="ganada"?"Ganó":b.status==="perdida"?"Perdió":"En juego"}</b></div>`}).join("")}</div>`:`<p class="muted">Todavía no le has apostado.</p>`;
+      <b class="${b.status==="ganada"?"pos":b.status==="perdida"||b.status==="retirada"?"neg":"muted"} small">${b.status==="ganada"?"Ganó":b.status==="retirada"?"Retiró "+money(b.ret):b.status==="perdida"?"Perdió":"En juego"}</b></div>`}).join("")}</div>`:`<p class="muted">Todavía no le has apostado.</p>`;
   const ps=ST.picks.filter(p=>p.teamId===id).map(p=>({p,s:pickStats(p)})).sort((a,b)=>(b.s.u-a.s.u)||((b.s.pct??-1)-(a.s.pct??-1)));
   h+=`<h2>Picks</h2><div class="team">${pickGroupsHtml(ps,"editpick",true)}
     <div class="row" style="padding:10px 14px;border-top:1px solid var(--line)"><button class="btn" data-act="newpick" data-id="${id}">+ Pick</button><button class="link" data-act="editteam" data-id="${id}" style="margin-left:auto">Editar equipo</button></div></div>`;
@@ -1185,7 +1185,7 @@ function viewMas(){return`<h1>Más</h1><div class="menu">
   <button data-tab="dinero">Entradas y salidas de dinero <span>${ST.moves.length}</span></button>
   <button data-tab="ajustes">Ajustes <span>tema, cuotas del día, calendario</span></button>
   <button data-tab="drive">Google Drive <span>${DRIVE?"conectado":"sin conectar"}</span></button>
-  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 37 · Boca y FAS</p>`}
+  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 38 · Retiro de apuestas</p>`}
 function viewDrive(){const bk=ST?back:`<button class="back" data-tab="inicio">‹ Volver</button>`;
   return bk+`<h1>Google Drive</h1><p class="muted">Tus datos se guardan en tu Drive, en la carpeta “Operación Sueldo extra”, con una copia de respaldo por día. Si pierdes el celular, instalas la app en otro y te conectas con estos mismos datos.</p>
   <label class="f">Dirección del script (termina en /exec)</label><input class="in" id="durl" autocomplete="off" value="${esc(DRIVE?.url||"")}" placeholder="https://script.google.com/macros/s/…/exec">
@@ -1292,12 +1292,12 @@ const A={
   editbet(e){const b=ST.bets.find(x=>x.id===e.dataset.id);if(!b)return;
     formSheet("Editar apuesta",`<label class="f">Monto apostado</label><input class="in" name="st" type="text" inputmode="decimal" autocomplete="off" value="${b.stake}">
       <label class="f">Cuota</label><input class="in" name="cu" type="text" inputmode="decimal" autocomplete="off" value="${b.cuota}">
-      <label class="f">Resultado</label><select class="in" name="res"><option value="ganada" ${b.status==="ganada"?"selected":""}>Ganó</option><option value="perdida" ${b.status==="perdida"?"selected":""}>Perdió</option></select>
-      <label class="f">Cobro (si ganó)</label><input class="in" name="ret" type="text" inputmode="decimal" autocomplete="off" value="${b.status==="ganada"?b.ret:""}" placeholder="monto × cuota">
+      <label class="f">Resultado</label><select class="in" name="res"><option value="ganada" ${b.status==="ganada"?"selected":""}>Ganó</option><option value="perdida" ${b.status==="perdida"?"selected":""}>Perdió</option><option value="retirada" ${b.status==="retirada"?"selected":""}>Retiró</option></select>
+      <label class="f">Cobro (si ganó o retiró)</label><input class="in" name="ret" type="text" inputmode="decimal" autocomplete="off" value="${b.status==="ganada"||b.status==="retirada"?b.ret:""}" placeholder="monto × cuota">
       <label class="row" style="margin-top:12px;align-items:flex-start"><input type="checkbox" name="keep" checked style="margin-top:4px"> <span>Mi saldo disponible ya está bien (${money(cuenta().juego)}): no cambiarlo.</span></label>`,"Guardar",v=>{
       const st=r2(num(v.st)),cu=num(v.cu);if(!(st>0)||!(cu>1)){toast("Revisa monto y cuota");return false}
       const before=cuenta().juego;b.stake=st;b.cuota=cu;b.target=r2(st*cu);b.status=v.res;
-      b.ret=v.res==="ganada"?r2(num(v.ret)||st*cu):0;
+      b.ret=v.res==="ganada"?r2(num(v.ret)||st*cu):v.res==="retirada"?r2(num(v.ret)||0):0;
       if(v.res==="perdida"&&!b.legs.some(l=>l.ok===false)&&b.legs.length)b.legs[0].ok=false;
       if(v.res==="ganada")b.legs.forEach(l=>{if(l.ok===false)l.ok=true});
       if(v.keep){const d=r2(before-cuenta().juego);if(Math.abs(d)>0.004)ST.moves.push({id:uid(),date:todayISO(),type:"ajuste",method:"ragnar",amount:d,note:"Ajuste al corregir apuesta"})}
@@ -1504,6 +1504,15 @@ const A={
     if(b.attemptId){const a=ST.attempts.find(x=>x.id===b.attemptId);if(v==="perdida"){a.status="caido";a.end=b.date}
       if(v==="ganada"&&b.target){const msg=roundToTarget(a,b);if(msg){delete UI.resolve[b.id];commit();toast(msg);return}}}
     b.adj=true;delete UI.resolve[b.id];commit();toast(v==="ganada"?"Ganada":"Perdida registrada")},
+  cashout(e){const b=ST.bets.find(x=>x.id===e.dataset.id);if(!b)return;const a=b.attemptId&&ST.attempts.find(x=>x.id===b.attemptId),nm=a?(b.method==="cabo"?"Cabo":"El Camino"):"";
+    formSheet("Retiraste la apuesta",`<p class="small muted">Apostaste ${money(b.stake)}. Escribe lo que Bet365 te devolvió al retirarla.</p>
+      <label class="f">Lo que retiraste</label><input class="in" name="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="35.00">
+      ${a?`<label class="f">¿Qué pasa con ${nm.toLowerCase()}?</label><select class="in" name="dest"><option value="sigue">${nm} sigue con lo que retiraste</option><option value="rico">${nm} cae y lo retirado pasa a Rico</option></select>`:""}
+      <p class="small muted" style="margin:10px 0 0">Los picks que no marques con ✓ o ✗ no cuentan en su porcentaje.</p>`,"Guardar retiro",v=>{
+      const amt=r2(num(v.amt));if(!(amt>=0)||v.amt===""){toast("Escribe cuánto retiraste");return false}
+      b.status="retirada";b.ret=amt;b.adj=true;delete UI.resolve[b.id];
+      if(a&&v.dest==="rico"){a.status="caido";a.end=b.date;if(amt>0)ST.moves.push({id:uid(),date:todayISO(),type:"traspaso",method:"ragnar",from:a.id,betId:b.id,amount:amt,note:"Retiro de apuesta (cash out)"})}
+      commit();toast(`Retiro guardado: ${money(amt)} (${signed(amt-b.stake)})`)})},
   delbet(e){confirmSheet("Borrar apuesta","<p>Se borra esta apuesta pendiente.</p>","Borrar",()=>{ST.bets=ST.bets.filter(x=>x.id!==e.dataset.id);ST.moves=ST.moves.filter(x=>x.betId!==e.dataset.id);commit()})},
   cday(e){UI.cd=UI.cd===e.dataset.id?null:e.dataset.id;render()},
   csize(e){UI.cs=+e.dataset.id;UI.cd=null;render()},
