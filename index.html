@@ -618,7 +618,7 @@ const numv=v=>v===""||v==null||isNaN(+v)?null:+v;
 function syncGames(){if(!SP||!ST||ST.settings.autoGames===false)return false;ST.games=ST.games||[];let ch=false;
   const lo=toISO(new Date(Date.now()-3*864e5)),hi=toISO(new Date(Date.now()+8*864e5));
   for(const[k,T]of Object.entries(SP.teams||{})){const tid=teamIdOfKey(k);if(!tid)continue;const f1=ttype(tid)==="f1";
-    for(const e of T.events||[]){if(!e||!e.date)continue;const d=locDate(e.date);if(d<lo||d>hi)continue;const eid=String(e.id);
+    for(const e of T.events||[]){if(!e||!e.date)continue;const d=locDate(e.date);if(d<lo||d>hi)continue;const eid=String(e.id);if((ST.settings.espnOff||[]).includes(eid))continue;
       let g=ST.games.find(x=>x.espn===eid);
       if(!g){g=ST.games.find(x=>!x.espn&&!x.arch&&x.teamId===tid&&Math.abs(parseISO(x.date)-parseISO(d))<=864e5);if(g){g.espn=eid;ch=true}}
       if(!g){g={id:"g"+uid(),espn:eid,auto:true,teamId:tid,date:d,time:hhmm(e.date),rival:f1?(e.name||"Gran Premio"):(e.on||"Rival"),home:!!e.home,comp:mapComp(tid,e),gf:"",ga:"",pos:"",res:""};ST.games.push(g);ch=true}
@@ -901,7 +901,9 @@ function migTeams37(){const s=ST.settings;if(s.teams37)return false;s.teams37=tr
   if(!ST.rules.some(q=>q.id==="r10_28"))ST.rules.push({id:"r10_28",text:"Si juegan 5 o más principales, la sugerencia es apostar a los 4 con rival más fácil. No es obligatorio."});
   if(!ST.rules.some(q=>q.id==="r10_29"))ST.rules.push({id:"r10_29",text:"Boca y FAS: solo goles (del equipo y del partido), hándicap y, en Boca, remates y faltas. Nada de resultado, tarjetas ni córners."});
   return true}
-function migrate(){if(!ST)return false;let r=migRules();if(migTeams37())r=true;if(migHcp36())r=true;if(migPW35())r=true;if(migRules9())r=true;if(migPicks33())r=true;if(migRules8())r=true;if(migPicks32())r=true;if(migPlan5())r=true;if(migRules6())r=true;if(migRules7())r=true;if(!ST.settings.undoAnadir){const n0=ST.moves.length;ST.moves=ST.moves.filter(mv=>!/^Añadido al intento|^Saldo de Bet365 que no estaba en la app/.test(mv.note||""));ST.settings.undoAnadir=true;r=true}if(!ST.settings.rules4){const x=ST.rules.find(q=>/En Cabo s[ií] se permiten/.test(q.text));if(x)x.text="En Rico sí se permiten estadísticas de jugadores. En Skipper, Kowalski y Cabo no (salvo de los Warriors).";ST.settings.rules4=true;r=true}return migrate0()||r}
+function migQatar39(){const s=ST.settings;if(s.qatar39)return false;s.qatar39=true;
+  const g=(ST.games||[]).find(x=>x.espn==="600057450"&&!x.pos&&!x.dnf);if(g){s.espnOff=s.espnOff||[];s.espnOff.push(g.espn);ST.games=ST.games.filter(x=>x!==g)}return true}
+function migrate(){if(!ST)return false;let r=migRules();if(migQatar39())r=true;if(migTeams37())r=true;if(migHcp36())r=true;if(migPW35())r=true;if(migRules9())r=true;if(migPicks33())r=true;if(migRules8())r=true;if(migPicks32())r=true;if(migPlan5())r=true;if(migRules6())r=true;if(migRules7())r=true;if(!ST.settings.undoAnadir){const n0=ST.moves.length;ST.moves=ST.moves.filter(mv=>!/^Añadido al intento|^Saldo de Bet365 que no estaba en la app/.test(mv.note||""));ST.settings.undoAnadir=true;r=true}if(!ST.settings.rules4){const x=ST.rules.find(q=>/En Cabo s[ií] se permiten/.test(q.text));if(x)x.text="En Rico sí se permiten estadísticas de jugadores. En Skipper, Kowalski y Cabo no (salvo de los Warriors).";ST.settings.rules4=true;r=true}return migrate0()||r}
 function migrate0(){
   if(ST.settings.seedTeams2&&!ST.settings.seedTeams3){const nk=NEW_TEAMS.map(x=>x[0]);
     for(const t of ST.teams){const k=tkey(t.id);if(!nk.includes(k))continue;t.tier="principal";
@@ -1185,7 +1187,7 @@ function viewMas(){return`<h1>Más</h1><div class="menu">
   <button data-tab="dinero">Entradas y salidas de dinero <span>${ST.moves.length}</span></button>
   <button data-tab="ajustes">Ajustes <span>tema, cuotas del día, calendario</span></button>
   <button data-tab="drive">Google Drive <span>${DRIVE?"conectado":"sin conectar"}</span></button>
-  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 38 · Retiro de apuestas</p>`}
+  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 39 · Partidos borrados no vuelven</p>`}
 function viewDrive(){const bk=ST?back:`<button class="back" data-tab="inicio">‹ Volver</button>`;
   return bk+`<h1>Google Drive</h1><p class="muted">Tus datos se guardan en tu Drive, en la carpeta “Operación Sueldo extra”, con una copia de respaldo por día. Si pierdes el celular, instalas la app en otro y te conectas con estos mismos datos.</p>
   <label class="f">Dirección del script (termina en /exec)</label><input class="in" id="durl" autocomplete="off" value="${esc(DRIVE?.url||"")}" placeholder="https://script.google.com/macros/s/…/exec">
@@ -1254,7 +1256,7 @@ function gameSheet(g){const t=ttype(g.teamId),nm=team(g.teamId).name;
     ST.games=ST.games||[];if(!g.id)ST.games.push(o);attachGame(o);commit();toast(gRes(o)?"Resultado guardado":"Partido guardado")},
     g.id?`<button class="link" style="margin-right:auto;color:var(--loss)" id="delg">Borrar</button>`:"");
   const cmp=document.querySelector(".sheet [name=comp]"),nc=document.querySelector(".sheet [name=newcomp]");if(cmp)cmp.onchange=()=>{nc.style.display=cmp.value==="__new"?"block":"none";if(cmp.value==="__new")nc.focus()};
-  const d=document.getElementById("delg");if(d)d.onclick=()=>{ST.games=ST.games.filter(x=>x!==g);closeSheet();commit()}}
+  const d=document.getElementById("delg");if(d)d.onclick=()=>{if(g.espn){const s=ST.settings;s.espnOff=s.espnOff||[];if(!s.espnOff.includes(g.espn))s.espnOff.push(g.espn);if(s.espnOff.length>300)s.espnOff=s.espnOff.slice(-300)}ST.games=ST.games.filter(x=>x!==g);closeSheet();commit()}}
 
 function startMove(a){return ST.moves.find(x=>x.type==="entrada"&&x.method===a.method&&x.date===a.start&&x.note===`Inicio intento ${a.n}`)}
 function toSaldo(mv){const meth=mv.method,a=ST.attempts.find(x=>x.method===meth&&x.start===mv.date&&mv.note===`Inicio intento ${x.n}`);
