@@ -903,7 +903,16 @@ function migTeams37(){const s=ST.settings;if(s.teams37)return false;s.teams37=tr
   return true}
 function migQatar39(){const s=ST.settings;if(s.qatar39)return false;s.qatar39=true;
   const g=(ST.games||[]).find(x=>x.espn==="600057450"&&!x.pos&&!x.dnf);if(g){s.espnOff=s.espnOff||[];s.espnOff.push(g.espn);ST.games=ST.games.filter(x=>x!==g)}return true}
-function migrate(){if(!ST)return false;let r=migRules();if(migQatar39())r=true;if(migTeams37())r=true;if(migHcp36())r=true;if(migPW35())r=true;if(migRules9())r=true;if(migPicks33())r=true;if(migRules8())r=true;if(migPicks32())r=true;if(migPlan5())r=true;if(migRules6())r=true;if(migRules7())r=true;if(!ST.settings.undoAnadir){const n0=ST.moves.length;ST.moves=ST.moves.filter(mv=>!/^Añadido al intento|^Saldo de Bet365 que no estaba en la app/.test(mv.note||""));ST.settings.undoAnadir=true;r=true}if(!ST.settings.rules4){const x=ST.rules.find(q=>/En Cabo s[ií] se permiten/.test(q.text));if(x)x.text="En Rico sí se permiten estadísticas de jugadores. En Skipper, Kowalski y Cabo no (salvo de los Warriors).";ST.settings.rules4=true;r=true}return migrate0()||r}
+function migFix40(){const s=ST.settings;if(s.fix40)return false;s.fix40=true;
+  const a9=ST.attempts.find(x=>x.id==="tommyie5at3g"&&x.status==="vivo"),ret=ST.moves.find(x=>x.id==="vp6ig2y"),ed=ST.moves.find(x=>x.id==="u9u9qvb"),ag=ST.moves.find(x=>x.id==="nu2sg4x"&&x.type==="entrada"&&x.method==="ragnar"),b=ST.bets.find(x=>x.id==="bb0zz4pj"&&x.attemptId==="tommyie5at3g");
+  if(!a9||!ret||!ed||!ag||!b)return true;
+  ST.moves=ST.moves.filter(x=>x!==ed);
+  const q=attemptBal(a9);if(q>0.004)ST.moves.splice(ST.moves.indexOf(ret)+1,0,{id:uid(),date:"2026-12-10",type:"traspaso",method:"ragnar",from:a9.id,amount:q,note:"Resto del intento 9 al cerrar"});
+  a9.status="cerrado";a9.end="2026-12-10";
+  const n=ST.attempts.filter(x=>x.method==="tommy").length+1,id="tommy"+uid();
+  ST.attempts.push({id,method:"tommy",n,start:"2026-12-10",capital:ag.amount,status:"vivo",end:null,camino:true});
+  ag.method="tommy";ag.note=`Inicio intento ${n}`;b.attemptId=id;return true}
+function migrate(){if(!ST)return false;let r=migRules();if(migFix40())r=true;if(migQatar39())r=true;if(migTeams37())r=true;if(migHcp36())r=true;if(migPW35())r=true;if(migRules9())r=true;if(migPicks33())r=true;if(migRules8())r=true;if(migPicks32())r=true;if(migPlan5())r=true;if(migRules6())r=true;if(migRules7())r=true;if(!ST.settings.undoAnadir){const n0=ST.moves.length;ST.moves=ST.moves.filter(mv=>!/^Añadido al intento|^Saldo de Bet365 que no estaba en la app/.test(mv.note||""));ST.settings.undoAnadir=true;r=true}if(!ST.settings.rules4){const x=ST.rules.find(q=>/En Cabo s[ií] se permiten/.test(q.text));if(x)x.text="En Rico sí se permiten estadísticas de jugadores. En Skipper, Kowalski y Cabo no (salvo de los Warriors).";ST.settings.rules4=true;r=true}return migrate0()||r}
 function migrate0(){
   if(ST.settings.seedTeams2&&!ST.settings.seedTeams3){const nk=NEW_TEAMS.map(x=>x[0]);
     for(const t of ST.teams){const k=tkey(t.id);if(!nk.includes(k))continue;t.tier="principal";
@@ -1030,7 +1039,7 @@ function viewDetail(m){
   if(m==="rick")return h+rickDetail();
   const a0=m==="ragnar"?null:liveAttempt(m),mb=m==="ragnar"?ragnarFund():(a0?attemptBal(a0):0);
   h+=`<div class="facts"><div class="fact"><small>Saldo total</small><span class="num">${money(cuenta().juego)}</span></div><div class="fact"><small>Saldo del método</small><span class="num">${money(mb)}</span></div></div>
-   <div class="row" style="margin-top:10px;flex-wrap:wrap">${m==="ragnar"?`<button class="btn" data-act="retirar" data-id="ragnar">Retirar</button>`:`${a0?`<button class="btn pri" data-act="anadir" data-id="${m}">Editar saldo del método</button>`:""}<button class="btn ${a0?"":"pri"}" data-act="activar" data-id="${m}" data-v="saldo">Activar con el saldo disponible</button><button class="btn" data-act="activar" data-id="${m}" data-v="bolsa">Activar desde el bolsillo</button>`}</div>`;
+   <div class="row" style="margin-top:10px;flex-wrap:wrap">${m==="ragnar"?`<button class="btn" data-act="retirar" data-id="ragnar">Retirar</button>`:`${a0?`<button class="btn pri" data-act="anadir" data-id="${m}">Editar saldo del método</button><button class="btn" data-act="terminar" data-id="${m}">Terminar intento</button>`:""}<button class="btn ${a0?"":"pri"}" data-act="activar" data-id="${m}" data-v="saldo">Activar con el saldo disponible</button><button class="btn" data-act="activar" data-id="${m}" data-v="bolsa">Activar desde el bolsillo</button>`}</div>`;
   if(a0){const sm=startMove(a0);if(sm)h+=`<div class="advice" style="margin-top:12px"><p class="small">Este intento arrancó con ${money(sm.amount)} <b>de tu bolsillo</b>.</p><button class="btn" data-act="fixorigen" data-id="${sm.id}">Corregir: lo tomé del saldo disponible</button></div>`}
   if(m==="ragnar")return h+ragnarDetail();
   const a=liveAttempt(m);
@@ -1187,7 +1196,7 @@ function viewMas(){return`<h1>Más</h1><div class="menu">
   <button data-tab="dinero">Entradas y salidas de dinero <span>${ST.moves.length}</span></button>
   <button data-tab="ajustes">Ajustes <span>tema, cuotas del día, calendario</span></button>
   <button data-tab="drive">Google Drive <span>${DRIVE?"conectado":"sin conectar"}</span></button>
-  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 39 · Partidos borrados no vuelven</p>`}
+  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 40 · Terminar intento</p>`}
 function viewDrive(){const bk=ST?back:`<button class="back" data-tab="inicio">‹ Volver</button>`;
   return bk+`<h1>Google Drive</h1><p class="muted">Tus datos se guardan en tu Drive, en la carpeta “Operación Sueldo extra”, con una copia de respaldo por día. Si pierdes el celular, instalas la app en otro y te conectas con estos mismos datos.</p>
   <label class="f">Dirección del script (termina en /exec)</label><input class="in" id="durl" autocomplete="off" value="${esc(DRIVE?.url||"")}" placeholder="https://script.google.com/macros/s/…/exec">
@@ -1267,7 +1276,7 @@ function toBolsa(mv){const meth=mv.orig;mv.type="entrada";mv.method=meth;mv.note
 function closeToRagnar(m){const a=liveAttempt(m);if(!a)return;const q=attemptBal(a);
   if(q>0.004)ST.moves.push({id:uid(),date:todayISO(),type:"traspaso",method:"ragnar",from:a.id,amount:q,note:`Resto de ${M[m].name.split(" ")[0]} al reiniciar`});
   a.status="cerrado";a.how="repartido";a.end=todayISO()}
-function attLabel(a){if(a.status!=="cerrado")return"Caído";if(a.how==="dividido")return"Dividido";if(a.how==="repartido"||ST.moves.some(m=>m.from===a.id&&/al reiniciar|al repartir/.test(m.note||"")))return"Repartido";return"Cobrado"}
+function attLabel(a){if(a.status!=="cerrado")return"Caído";if(a.how==="dividido")return"Dividido";if(a.how==="terminado")return"Terminado";if(a.how==="repartido"||ST.moves.some(m=>m.from===a.id&&/al reiniciar|al repartir/.test(m.note||"")))return"Repartido";return"Cobrado"}
 function camStart(){const pl=P(),d=todayISO(),n=ST.attempts.filter(x=>x.method==="tommy").length+1,id="tommy"+uid(),usaR=respFund()>=pl.re-1e-9;
   ST.attempts.push({id,method:"tommy",n,start:d,capital:pl.re,status:"vivo",end:null,camino:true,...(usaR?{fuente:"saldo"}:{})});
   if(usaR)ST.moves.push({id:uid(),date:d,type:"uso",method:"respaldo",to:id,amount:pl.re,note:`Inicio ciclo ${n} con el respaldo`});
@@ -1358,7 +1367,7 @@ const A={
     formSheet("Retirar dinero",`<label class="f">¿De dónde sale?</label><select class="in" name="m">${opts.map(o=>`<option value="${o.k}" ${o.k===sel?"selected":""}>${M[o.k].name} · ${money(o.bal)}</option>`).join("")}</select>
       <label class="f">Cuánto retiras</label><input class="in" name="a" type="text" inputmode="decimal" autocomplete="off">
       <p class="small muted" style="margin:6px 0 0">Si retiras más de lo que tiene el método, la diferencia sale de Rico.</p>
-      <label class="f">Después del retiro</label><select class="in" name="fin"><option value="sigue">El método sigue vivo con lo que quede</option><option value="cierra">Cerrar el intento: lo que quede pasa a Rico</option></select>`,"Retirar",v=>{
+      <label class="f">Después del retiro</label><select class="in" name="fin"><option value="cierra">Cerrar el intento: lo que quede pasa a Rico</option><option value="sigue">El método sigue vivo con lo que quede</option></select>`,"Retirar",v=>{
       const m=v.m,amt=r2(num(v.a));if(!(amt>0)){toast("Escribe un monto");return false}
       if(m==="ragnar"){if(amt>ragnarFree()+1e-9){toast("Rico no tiene tanto");return false}
         ST.moves.push({id:uid(),date:todayISO(),type:"salida",method:"ragnar",amount:amt,note:"Retiro"});commit();toast(`Retiraste ${money(amt)}`);return}
@@ -1435,6 +1444,15 @@ const A={
       const df=r2(nb-bal);if(!df)return;
       ST.moves.push({id:uid(),date:todayISO(),type:"traspaso",method:"ragnar",from:a.id,amount:-df,note:`Saldo del intento ${a.n} editado: ${money(bal)} → ${money(nb)}`});
       commit();toast(`${M[m].name}: ${money(bal)} → ${money(nb)}`)})},
+  terminar(e){const m=e.dataset.id,a=liveAttempt(m);if(!a)return;if(pendingOf(m).length){toast("Primero resuelve la apuesta en juego");return}
+    const q=attemptBal(a),nm=M[m].name;
+    formSheet(`Terminar intento ${a.n}`,`<p class="small muted">El intento ${a.n} de ${nm} queda cerrado y guardado en el historial. Ahora tiene ${money(q)}.</p>
+     ${q>0.004?`<label class="f">¿Qué pasa con los ${money(q)}?</label><select class="in" name="d"><option value="rico">Pasan a Rico</option><option value="sacar">Los saco (retiro)</option></select>`:""}
+     <p class="small muted" style="margin:6px 0 0">Después arrancás el siguiente con "Activar".</p>`,"Terminar",v=>{
+      const d=todayISO();
+      if(q>0.004){if(v.d==="sacar")ST.moves.push({id:uid(),date:d,type:"salida",method:m,from:a.id,amount:q,note:`Retiro intento ${a.n}`});
+        else ST.moves.push({id:uid(),date:d,type:"traspaso",method:"ragnar",from:a.id,amount:q,note:`Resto del intento ${a.n} al terminar`})}
+      a.status="cerrado";a.how="terminado";a.end=d;commit();toast(`Intento ${a.n} terminado`)})},
   activar(e){const m=e.dataset.id,src=e.dataset.v,a=liveAttempt(m);if(pendingOf(m).length){toast("Primero resuelve la apuesta en juego");return}
     const tram=m==="tommy"?`<label class="f">Arranca en</label><select class="in" name="f"><option value="auto">Según el monto (menos de ${money(P().s)}: Skipper; desde ${money(P().s)}: Kowalski)</option><option value="S">Skipper (1.15 hasta ${money(P().s)})</option><option value="K">Kowalski (1.10 / 1.15 hasta ${money(P().k)})</option></select>`:"";
     formSheet(src==="saldo"?"Activar con el saldo disponible":"Activar desde el bolsillo",`<p class="small muted">${src==="saldo"?"El monto sale de lo que ya tenés en Bet365. No suma en Agregado.":"Es dinero nuevo: se suma en Agregado."}${a?` El intento actual (${money(attemptBal(a))}) se cierra y pasa a Rico.`:""}</p><label class="f">Con cuánto arranca</label><input class="in" name="a" type="text" inputmode="decimal" autocomplete="off">${tram}`,"Activar",v=>{
