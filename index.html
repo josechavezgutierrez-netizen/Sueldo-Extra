@@ -389,19 +389,19 @@ const SKEY="ose-sports";let SP=null;try{SP=JSON.parse(localStorage.getItem(SKEY)
 let spState="";
 const AUTO=["barca","argentina","miami","warriors","dodgers","oilers","chiefs","redbull"];
 const SPORT_EMPTY=d=>!d||!Object.values(d).some(o=>o&&(o.record||(o.events&&o.events.length)));
-async function fetchSports(force){if(!ST)return;if(!force&&SP&&SP.v===5&&Date.now()-SP.at<15*60e3){afterSports(false);return}
+async function fetchSports(force){if(!ST)return;if(!force&&SP&&SP.v===6&&Date.now()-SP.at<15*60e3){afterSports(false);return}
   spState="cargando";if(force)render();
   try{let[dep,tab]=await Promise.all([espnDirect(),tablasDirect()]);
     if((SPORT_EMPTY(dep)||!Object.keys(tab).length)&&DRIVE){try{const r=await fetch(DRIVE.url+(DRIVE.url.includes("?")?"&":"?")+"clave="+encodeURIComponent(DRIVE.key)+"&accion=deportes"+(force?"&fresco=1":"")+"&t="+Date.now());const j=await r.json();
       if(SPORT_EMPTY(dep)&&!SPORT_EMPTY(j.deportes))dep=j.deportes;if(!Object.keys(tab).length&&j.tablas&&Object.keys(j.tablas).length)tab=j.tablas}catch(e){}}
     if(SPORT_EMPTY(dep)){spState="vacio";render();return}
     const teams={};for(const[k,o]of Object.entries(dep))teams[k]={...o,events:(o.events||[]).map(evNorm)};
-    SP={v:5,at:Date.now(),teams,tablas:Object.keys(tab).length?tab:((SP&&SP.tablas)||{})};spState="";try{localStorage.setItem(SKEY,JSON.stringify(SP))}catch(e){}
+    SP={v:6,at:Date.now(),teams,tablas:Object.keys(tab).length?tab:((SP&&SP.tablas)||{})};spState="";try{localStorage.setItem(SKEY,JSON.stringify(SP))}catch(e){}
     afterSports(true)}catch(e){spState="error";render()}}
 function afterSports(rr){const a=document.activeElement;if(a&&a.dataset&&(a.dataset.bind||a.dataset.gs)){setTimeout(()=>afterSports(rr),4000);return}
   const ch=syncGames(),c2=autoLegs();if(ch||c2){commit();return}if(rr)render()}
 const ESPN="https://site.api.espn.com/apis/site/v2/sports/";
-const EQ={nacional:[["soccer","col.1","5264"],["soccer","col.copa","5264"],["soccer","conmebol.libertadores","5264"],["soccer","conmebol.sudamericana","5264"]],cruzazul:[["soccer","mex.1","218"],["soccer","concacaf.champions","218"]],palmeiras:[["soccer","bra.1","2029"],["soccer","conmebol.libertadores","2029"],["soccer","bra.copa_do_brazil","2029"],["soccer","bra.camp.paulista","2029"]],como:[["soccer","ita.1","?como"],["soccer","uefa.champions","?como"],["soccer","ita.coppa_italia","?como"]],boca:[["soccer","arg.1","5"],["soccer","conmebol.libertadores","5"],["soccer","conmebol.sudamericana","5"],["soccer","arg.copa","5"]],fas:[["soccer","slv.1","7229"],["soccer","concacaf.central.american.cup","7229"]],barca:[["soccer","esp.1","83"],["soccer","uefa.champions","83"],["soccer","esp.copa_del_rey","83"],["soccer","esp.super_cup","83"]],argentina:[["soccer","fifa.friendly","202"],["soccer","fifa.worldq.conmebol","202"]],
+const EQ={nacional:[["soccer","col.1","5264"],["soccer","col.copa","5264"],["soccer","conmebol.libertadores","5264"],["soccer","conmebol.sudamericana","5264"]],cruzazul:[["soccer","mex.1","218"],["soccer","concacaf.champions","218"]],palmeiras:[["soccer","bra.1","2029"],["soccer","conmebol.libertadores","2029"],["soccer","bra.copa_do_brazil","2029"],["soccer","bra.camp.paulista","2029"]],como:[["soccer","ita.1","2572"],["soccer","uefa.champions","2572"],["soccer","ita.coppa_italia","2572"]],boca:[["soccer","arg.1","5"],["soccer","conmebol.libertadores","5"],["soccer","conmebol.sudamericana","5"],["soccer","arg.copa","5"]],fas:[["soccer","slv.1","7229"],["soccer","concacaf.central.american.cup","7229"]],barca:[["soccer","esp.1","83"],["soccer","uefa.champions","83"],["soccer","esp.copa_del_rey","83"],["soccer","esp.super_cup","83"]],argentina:[["soccer","fifa.friendly","202"],["soccer","fifa.worldq.conmebol","202"]],
  miami:[["soccer","usa.1","20232"],["soccer","concacaf.champions","20232"]],warriors:[["basketball","nba","gs"]],dodgers:[["baseball","mlb","lad"]],oilers:[["hockey","nhl","edm"]],chiefs:[["football","nfl","kc"]]};
 async function espnDirect(){const out={},now=Date.now(),desde=now-240*864e5,hasta=now+10*864e5,jobs=[];
   const get=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -1218,7 +1218,7 @@ function viewMas(){return`<h1>Más</h1><div class="menu">
   <button data-tab="dinero">Entradas y salidas de dinero <span>${ST.moves.length}</span></button>
   <button data-tab="ajustes">Ajustes <span>tema, cuotas del día, calendario</span></button>
   <button data-tab="drive">Google Drive <span>${DRIVE?"conectado":"sin conectar"}</span></button>
-  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 42 · Atlético Nacional</p>`}
+  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 43 · Como con calendario</p>`}
 function viewDrive(){const bk=ST?back:`<button class="back" data-tab="inicio">‹ Volver</button>`;
   return bk+`<h1>Google Drive</h1><p class="muted">Tus datos se guardan en tu Drive, en la carpeta “Operación Sueldo extra”, con una copia de respaldo por día. Si pierdes el celular, instalas la app en otro y te conectas con estos mismos datos.</p>
   <label class="f">Dirección del script (termina en /exec)</label><input class="in" id="durl" autocomplete="off" value="${esc(DRIVE?.url||"")}" placeholder="https://script.google.com/macros/s/…/exec">
