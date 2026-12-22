@@ -991,18 +991,18 @@ function camCard(){const m="tommy",a=liveAttempt(m),last=lastAttempt(m),pl=P(),r
     h+=`<div class="prog"><i style="width:${Math.max(0,pct).toFixed(0)}%"></i></div>
      <div class="row small muted" style="margin-top:8px;gap:6px;flex-wrap:wrap">${(a.cabo?["S","K","C"]:["S","K"]).map(x=>`<span style="${x===f?"color:"+FC[x]+";font-weight:700":""}">${FN[x]}${x==="S"?" →"+money(pl.s):x==="K"?" →"+money(pl.k):a.meta?" →"+money(a.meta):""}</span>`).join(" · ")}</div>`;
   }else{const usaR=rf>=pl.re-1e-9;h+=`<span class="pill caido">${last?(last.status==="cerrado"?attLabel(last):"Ciclo caído"):"Sin ciclo"}</span></div>
-     <p class="one">Skipper vuelve a empezar con ${money(pl.re)} ${usaR?"del respaldo":"de tu bolsillo"}.</p><div class="row" style="margin-top:8px"><button class="btn pri" data-act="camnuevo">Empezar con ${money(pl.re)} ${usaR?"del respaldo":"de mi bolsillo"}</button></div>`}
+     <p class="one">Skipper vuelve a empezar con ${money(pl.re)} ${usaR?"del respaldo":"de tu bolsillo"}.</p><div class="row" style="margin-top:8px"><button class="btn pri" data-act="camnuevo">Empezar con ${money(pl.re)} ${usaR?"del respaldo":"de mi bolsillo"}</button>${rf>pl.re+0.004?`<button class="btn" data-act="camnuevo" data-v="todo">Empezar con todo el respaldo (${money(rf)})</button>`:""}</div>`}
   if(rf>0.004)h+=`<p class="small muted" style="margin:8px 0 0">Respaldo apartado: <b style="color:var(--ink)">${money(rf)}</b></p>`;
   return h+`</div>`}
 function caboCard(){const m="cabo",a=liveAttempt(m),last=lastAttempt(m),pl=P();
-  let h=`<div class="met" style="--c:var(--rick)"><div class="met-h"><span class="met-name">Cabo</span>`;
+  let h=`<div class="met" style="--c:var(--rick)"${a?` data-act="detail" data-id="cabo" role="button" tabindex="0"`:""}><div class="met-h"><span class="met-name">Cabo</span>`;
   if(!a)return h+`<span class="pill caido">${last?(last.status==="cerrado"?"Retirado":"Caído"):"Cerrado"}</span></div><p class="one">Se abre cuando el camino llegue a ${money(pl.k)}: ${money(pl.ca)} pasan a Cabo.</p></div>`;
   const bal=attemptBal(a),es=camEstado(a),p=pendingOf(m)[0],n=betsOfAttempt(a).length+(p?0:1);
   h+=`<span class="pill vivo">Apuesta ${n}</span></div><div class="met-bal"><span class="num">${money(bal)}</span><span class="muted small">${a.meta?"hacia "+money(a.meta):"sin meta"} <button class="link" style="font-size:13px" data-act="cabometa">cambiar meta</button></span></div>`;
   if(es==="sinmeta")h+=`<button class="btn pri" style="margin-top:8px" data-act="cabometa">Poner meta de Cabo</button>`;
   else if(es==="meta")h+=`<p class="one"><b>¡Cabo llegó a ${money(a.meta)}!</b> Retirá todo.</p><button class="btn pri" style="margin-top:8px" data-act="caboretiro">Retirar ${money(bal)}</button>`;
   else if(p)h+=`<p class="one">En juego: ${money(p.stake)} a ${p.cuota.toFixed(2)} → meta ${money(p.target)}</p>`;
-  else{const q=cuotaDia(todayISO());h+=`<p class="one">Hoy mete <b>${money(bal)}</b> → <b>${money(targetFor(m,bal))}</b>${q?` · cuota del día hasta <b>${q.cap.toFixed(2)}</b>`:""}</p><p class="small muted" style="margin:4px 0 0">Primero el camino, y nunca los mismos equipos.</p>`}
+  else{const q=cuotaDia(todayISO());h+=`<p class="one">Hoy mete <b>${money(bal)}</b> → <b>${money(targetFor(m,bal))}</b>${q?` · cuota del día hasta <b>${q.cap.toFixed(2)}</b>`:""}</p><p class="small muted" style="margin:4px 0 0">${liveAttempt("tommy")?"Primero el camino, y nunca los mismos equipos.":"El Camino está guardado: Cabo juega solo, sin esperar al Camino."} Tocá aquí para ver los pasos.</p>`}
   const pct=a.meta?Math.min(100,(bal-a.capital)/Math.max(1,a.meta-a.capital)*100):0;
   h+=`<div class="prog"><i style="width:${Math.max(0,pct).toFixed(0)}%"></i></div>`;
   if(es!=="meta"&&!p)h+=`<button class="link small" style="margin-top:8px" data-act="caboretiro">Retirar ahora</button>`;
@@ -1055,7 +1055,7 @@ function pendCard(b){
    <label class="f">Cobro real si ganó</label><input class="in" type="text" inputmode="decimal" autocomplete="off" value="${r.ret}" data-bind="ret" data-id="${b.id}">
    <div class="row" style="margin-top:12px"><button class="btn win" data-act="settle" data-id="${b.id}" data-v="ganada">Ganó</button><button class="btn loss" data-act="settle" data-id="${b.id}" data-v="perdida">Perdió</button><button class="btn" data-act="cashout" data-id="${b.id}">Retiró</button><button class="link" data-act="delbet" data-id="${b.id}" style="margin-left:auto">Borrar</button></div></div>`}
 
-const INFO={"tommy": "Un camino que se repite. Skipper: de $50 a $150. Kowalski: de $150 a $250. Los dos apuestan a la cuota del día (según cuántos principales juegan y el color de cada rival). Al llegar a $250 se divide: $150 pasan a Cabo, que sube hasta tu meta, y el resto vuelve a empezar el camino. Cuando el camino vuelve a $250, Cabo se retira esté donde esté y se divide otra vez. Si cae Cabo, el camino sigue; si cae el camino, Cabo sigue.", "walter": "De $50 a $100 subes de $10 en $10; desde $100, de $20 en $20. Lo que sobra va a Rico.", "ragnar": "La caja: aquí llega lo que sobra de Skipper y Kowalski. Apuestas a tus equipos con $3, $5 o $10.", "rick": "Libre: sin meta ni cuota. Apuesta con el saldo disponible y lo ganado regresa ahí."};
+const INFO={"tommy": "Un camino que se repite. Skipper: de $50 a $150. Kowalski: de $150 a $250. Los dos apuestan a la cuota del día (según cuántos principales juegan y el color de cada rival). Al llegar a $250 se divide: $150 pasan a Cabo, que sube hasta tu meta, y el resto vuelve a empezar el camino. Cuando el camino vuelve a $250, Cabo se retira esté donde esté y se divide otra vez. Si cae Cabo, el camino sigue; si cae el camino, Cabo sigue.", "walter": "De $50 a $100 subes de $10 en $10; desde $100, de $20 en $20. Lo que sobra va a Rico.", "ragnar": "La caja: aquí llega lo que sobra de Skipper y Kowalski. Apuestas a tus equipos con $3, $5 o $10.", "rick": "Libre: sin meta ni cuota. Apuesta con el saldo disponible y lo ganado regresa ahí.", "cabo": "Recibe $150 cuando el Camino llega a $250 y sube metiendo todo, a la cuota del día, hasta tu meta. La meta solo se puede bajar. Si el Camino está guardado, Cabo juega solo."};
 function viewDetail(m){
   let h=`<button class="back" data-act="back">‹ Inicio</button><h1 style="color:${M[m].c}">${M[m].name}</h1><p class="muted small" style="margin:6px 0 12px">${INFO[m]}</p>`;
   if(m==="rick")return h+rickDetail();
@@ -1069,7 +1069,7 @@ function viewDetail(m){
     h+=`<p class="muted">Intento ${a.n} desde ${esc(fmtDate(a.start))}. Saldo ${money(bal)}.</p><ul class="lad" style="--c:${M[m].c}">`;
     bs.forEach((b,i)=>{h+=`<li><span class="d">${i+1}</span><div>${money(b.stake)} → ${money(b.status==="ganada"?b.ret:b.stake*b.cuota)} <span class="muted small">cuota ${b.cuota.toFixed(2)}</span><div class="det">${esc(b.legs.map(l=>l.text).join(" · "))||"sin picks"}</div></div><span class="${b.status==="ganada"?"pos":b.status==="perdida"||b.status==="retirada"?"neg":"muted"} small">${b.status==="ganada"?"Ganó":b.status==="retirada"?"Retiró "+money(b.ret):b.status==="perdida"?"Perdió":"En juego"}</span></li>`});
     let cur=bal;const start=bs.length+1;
-    if(m==="tommy"){const end=a.cabo?(a.meta||cur):P().k;if(!pendingOf(m).length){let dt=parseISO(todayISO()),d=start;while(cur<end-1e-9&&d<start+60){if(ST.settings.descanso!=null&&ST.settings.descanso!==""&&dt.getDay()===+ST.settings.descanso){dt.setDate(dt.getDate()+1);continue}const ds=toISO(dt),tg=camTarget(cur,ds,a);h+=`<li class="fut"><span class="d">${d}</span><div>${money(cur)} → ${money(tg)} <span class="small">cuota ${Math.min(camCuota(cur,ds,a),ceil2(tg/cur)).toFixed(2)} · ${FN[camFb(cur,a)]} · ${esc(dt.toLocaleDateString("es-SV",{weekday:"short",day:"numeric"}))}</span></div><span class="small">meta</span></li>`;cur=tg;d++;dt.setDate(dt.getDate()+1)}}}
+    if(m==="tommy"||m==="cabo"){const end=m==="cabo"?(a.meta||cur):a.cabo?(a.meta||cur):P().k;if(!pendingOf(m).length){let dt=parseISO(todayISO()),d=start;while(cur<end-1e-9&&d<start+60){if(ST.settings.descanso!=null&&ST.settings.descanso!==""&&dt.getDay()===+ST.settings.descanso){dt.setDate(dt.getDate()+1);continue}const ds=toISO(dt),tg=camTarget(cur,ds,a);h+=`<li class="fut"><span class="d">${d}</span><div>${money(cur)} → ${money(tg)} <span class="small">cuota ${Math.min(camCuota(cur,ds,a),ceil2(tg/cur)).toFixed(2)} · ${FN[camFb(cur,a)]} · ${esc(dt.toLocaleDateString("es-SV",{weekday:"short",day:"numeric"}))}</span></div><span class="small">meta</span></li>`;cur=tg;d++;dt.setDate(dt.getDate()+1)}}}
     else if(!pendingOf(m).length)for(let d=start;d<=ST.settings.maxDias;d++){const tg=targetFor(m,cur);h+=`<li class="fut"><span class="d">${d}</span><div>${money(cur)} → ${money(tg)} <span class="small">cuota ${minCuota(m,cur).toFixed(2)}</span></div><span class="small">meta</span></li>`;cur=tg}
     h+=`</ul>`}
   const prev=ST.attempts.filter(x=>x.method===m&&x!==a).reverse();
@@ -1218,7 +1218,7 @@ function viewMas(){return`<h1>Más</h1><div class="menu">
   <button data-tab="dinero">Entradas y salidas de dinero <span>${ST.moves.length}</span></button>
   <button data-tab="ajustes">Ajustes <span>tema, cuotas del día, calendario</span></button>
   <button data-tab="drive">Google Drive <span>${DRIVE?"conectado":"sin conectar"}</span></button>
-  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 43 · Como con calendario</p>`}
+  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 44 · Cabo con pasos y respaldo</p>`}
 function viewDrive(){const bk=ST?back:`<button class="back" data-tab="inicio">‹ Volver</button>`;
   return bk+`<h1>Google Drive</h1><p class="muted">Tus datos se guardan en tu Drive, en la carpeta “Operación Sueldo extra”, con una copia de respaldo por día. Si pierdes el celular, instalas la app en otro y te conectas con estos mismos datos.</p>
   <label class="f">Dirección del script (termina en /exec)</label><input class="in" id="durl" autocomplete="off" value="${esc(DRIVE?.url||"")}" placeholder="https://script.google.com/macros/s/…/exec">
@@ -1299,11 +1299,11 @@ function closeToRagnar(m){const a=liveAttempt(m);if(!a)return;const q=attemptBal
   if(q>0.004)ST.moves.push({id:uid(),date:todayISO(),type:"traspaso",method:"ragnar",from:a.id,amount:q,note:`Resto de ${M[m].name.split(" ")[0]} al reiniciar`});
   a.status="cerrado";a.how="repartido";a.end=todayISO()}
 function attLabel(a){if(a.status!=="cerrado")return"Caído";if(a.how==="dividido")return"Dividido";if(a.how==="terminado")return"Terminado";if(a.how==="repartido"||ST.moves.some(m=>m.from===a.id&&/al reiniciar|al repartir/.test(m.note||"")))return"Repartido";return"Cobrado"}
-function camStart(){const pl=P(),d=todayISO(),n=ST.attempts.filter(x=>x.method==="tommy").length+1,id="tommy"+uid(),usaR=respFund()>=pl.re-1e-9;
-  ST.attempts.push({id,method:"tommy",n,start:d,capital:pl.re,status:"vivo",end:null,camino:true,...(usaR?{fuente:"saldo"}:{})});
-  if(usaR)ST.moves.push({id:uid(),date:d,type:"uso",method:"respaldo",to:id,amount:pl.re,note:`Inicio ciclo ${n} con el respaldo`});
-  else ST.moves.push({id:uid(),date:d,type:"entrada",method:"tommy",amount:pl.re,note:`Inicio intento ${n}`});
-  toast(`Ciclo ${n}: Skipper con ${money(pl.re)}`)}
+function camStart(todo){const pl=P(),d=todayISO(),n=ST.attempts.filter(x=>x.method==="tommy").length+1,id="tommy"+uid(),usaR=respFund()>=pl.re-1e-9,amt=todo&&usaR?respFund():pl.re;
+  ST.attempts.push({id,method:"tommy",n,start:d,capital:amt,status:"vivo",end:null,camino:true,...(usaR?{fuente:"saldo"}:{})});
+  if(usaR)ST.moves.push({id:uid(),date:d,type:"uso",method:"respaldo",to:id,amount:amt,note:`Inicio ciclo ${n} con el respaldo`});
+  else ST.moves.push({id:uid(),date:d,type:"entrada",method:"tommy",amount:amt,note:`Inicio intento ${n}`});
+  toast(`Ciclo ${n}: arranca con ${money(amt)}`)}
 function startAttempt(m){const n=ST.attempts.filter(a=>a.method===m).length+1,cap=ST.settings.capital[m];
   ST.attempts.push({id:m+uid(),method:m,n,start:todayISO(),capital:cap,status:"vivo",end:null});
   ST.moves.push({id:uid(),date:todayISO(),type:"entrada",method:m,amount:cap,note:`Inicio intento ${n}`});commit();toast(`${M[m].name}: intento ${n} empezado`)}
@@ -1469,10 +1469,11 @@ const A={
   terminar(e){const m=e.dataset.id,a=liveAttempt(m);if(!a)return;if(pendingOf(m).length){toast("Primero resuelve la apuesta en juego");return}
     const q=attemptBal(a),nm=M[m].name;
     formSheet(`Terminar intento ${a.n}`,`<p class="small muted">El intento ${a.n} de ${nm} queda cerrado y guardado en el historial. Ahora tiene ${money(q)}.</p>
-     ${q>0.004?`<label class="f">¿Qué pasa con los ${money(q)}?</label><select class="in" name="d"><option value="rico">Pasan a Rico</option><option value="sacar">Los saco (retiro)</option></select>`:""}
+     ${q>0.004?`<label class="f">¿Qué pasa con los ${money(q)}?</label><select class="in" name="d">${m==="tommy"?`<option value="respaldo">Los guardo de respaldo (para volver a empezar)</option>`:""}<option value="rico">Pasan a Rico</option><option value="sacar">Los saco (retiro)</option></select>`:""}
      <p class="small muted" style="margin:6px 0 0">Después arrancás el siguiente con "Activar".</p>`,"Terminar",v=>{
       const d=todayISO();
       if(q>0.004){if(v.d==="sacar")ST.moves.push({id:uid(),date:d,type:"salida",method:m,from:a.id,amount:q,note:`Retiro intento ${a.n}`});
+        else if(v.d==="respaldo")ST.moves.push({id:uid(),date:d,type:"traspaso",method:"respaldo",from:a.id,amount:q,note:`Respaldo guardado del ciclo ${a.n}`});
         else ST.moves.push({id:uid(),date:d,type:"traspaso",method:"ragnar",from:a.id,amount:q,note:`Resto del intento ${a.n} al terminar`})}
       a.status="cerrado";a.how="terminado";a.end=d;commit();toast(`Intento ${a.n} terminado`)})},
   activar(e){const m=e.dataset.id,src=e.dataset.v,a=liveAttempt(m);if(pendingOf(m).length){toast("Primero resuelve la apuesta en juego");return}
@@ -1537,8 +1538,8 @@ const A={
     confirmSheet(`Retirar ${money(bal)}`,`<p>Retirás todo lo de Cabo. El ciclo ${a.n} se cierra como cobrado y Skipper vuelve a empezar con ${money(pl.re)} ${respFund()>=pl.re-1e-9?"del respaldo":"de tu bolsillo (el respaldo no alcanza)"}.</p>`,"Retirar y empezar",()=>{
       const d=todayISO();ST.moves.push({id:uid(),date:d,type:"salida",method:"tommy",from:a.id,amount:bal,note:`Retiro de Cabo, ciclo ${a.n} (meta ${money(a.meta)})`});
       a.status="cerrado";a.how="cobrado";a.end=d;camStart();commit();toast(`Retiraste ${money(bal)}`)})},
-  camnuevo(){if(liveAttempt("tommy"))return;const pl=P(),usaR=respFund()>=pl.re-1e-9;
-    confirmSheet(`Ciclo nuevo con ${money(pl.re)}`,usaR?`<p>Los ${money(pl.re)} salen del respaldo apartado (${money(respFund())}). No cuenta como agregado.</p>`:`<p>El respaldo no alcanza. Metés ${money(pl.re)} de tu bolsillo y se suma en "Agregado".</p>`,"Empezar",()=>{camStart();commit()})},
+  camnuevo(e){if(liveAttempt("tommy"))return;const pl=P(),usaR=respFund()>=pl.re-1e-9,todo=!!(e&&e.dataset&&e.dataset.v==="todo"&&usaR),amt=todo?respFund():pl.re;
+    confirmSheet(`Ciclo nuevo con ${money(amt)}`,usaR?`<p>Los ${money(amt)} salen del respaldo apartado (${money(respFund())}). No cuenta como agregado.</p>`:`<p>El respaldo no alcanza. Metés ${money(pl.re)} de tu bolsillo y se suma en "Agregado".</p>`,"Empezar",()=>{camStart(todo);commit()})},
   settle(e){const b=ST.bets.find(x=>x.id===e.dataset.id),v=e.dataset.v;
     if(v==="ganada"){b.legs.forEach(l=>{if(l.ok==null)l.ok=true});b.ret=r2(num(UI.resolve[b.id]?.ret)||b.stake*b.cuota)}else b.ret=0;
     if(v==="perdida"&&b.legs.length&&!b.legs.some(l=>l.ok===false)){toast("Marca con ✗ el pick que falló");return}
