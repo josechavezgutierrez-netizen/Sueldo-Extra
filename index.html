@@ -242,7 +242,7 @@ table.tb td,table.tb th{padding:6px 4px;font-size:14px}table.tb tr.me td{backgro
 <script>
 "use strict";
 const KEY="operacion-sueldo-extra-v1";
-const M={tommy:{name:"Camino",c:"var(--tommy)"},walter:{name:"Kowalski",c:"var(--walter)"},ragnar:{name:"Rico",c:"var(--ragnar)"},rick:{name:"Cabo libre",c:"var(--rick)"},cabo:{name:"Cabo",c:"var(--rick)"}};
+const M={tommy:{name:"Skipper",c:"var(--tommy)"},walter:{name:"Kowalski",c:"var(--walter)"},ragnar:{name:"Rico",c:"var(--ragnar)"},rick:{name:"Cabo libre",c:"var(--rick)"},cabo:{name:"Cabo",c:"var(--rick)"}};
 let ST=null, saveT=null, sync="local";
 const UI={tab:"inicio",detail:null,draft:null,open:{},resolve:{},hist:{}};
 
@@ -327,16 +327,17 @@ const COLORS={
  cruzazul:{bg:"#0047AB",fg:"#FFFFFF",t:"CAZ"},
  palmeiras:{bg:"#006437",fg:"#FFFFFF",t:"PAL"},
  como:{bg:"#114169",fg:"#FFFFFF",t:"COMO"},
- nacional:{bg:"linear-gradient(90deg,#00843D 0 33%,#FFFFFF 33% 66%,#00843D 66%)",fg:"#0B3D1E",t:"NAL"}};
-const NAMEKEY=[[/atl[eé]tico nacional/,"nacional"],[/cruz azul/,"cruzazul"],[/palmeiras/,"palmeiras"],[/^como( 1907)?$|como 1907/,"como"],[/boca/,"boca"],[/(^|[^a-z])fas([^a-z]|$)|tigrillos/,"fas"],[/glasgow/,"glasgow"],[/barcel|barça|barca/,"barca"],[/warriors/,"warriors"],[/dodgers/,"dodgers"],[/argentin/,"argentina"],[/oilers/,"oilers"],[/chiefs/,"chiefs"],[/miami/,"miami"],[/red ?bull|verstappen/,"redbull"],[/trentino|trento/,"trentino"],[/alcaraz/,"alcaraz"],[/topuria/,"topuria"],[/joshua/,"joshua"]];
+ nacional:{bg:"linear-gradient(90deg,#00843D 0 33%,#FFFFFF 33% 66%,#00843D 66%)",fg:"#0B3D1E",t:"NAL"},
+ santos:{bg:"linear-gradient(90deg,#FFFFFF 0 50%,#111111 50%)",fg:"#C9A227",t:"SAN"}};
+const NAMEKEY=[[/^santos( fc)?$|santos fc|peixe/,"santos"],[/atl[eé]tico nacional/,"nacional"],[/cruz azul/,"cruzazul"],[/palmeiras/,"palmeiras"],[/^como( 1907)?$|como 1907/,"como"],[/boca/,"boca"],[/(^|[^a-z])fas([^a-z]|$)|tigrillos/,"fas"],[/glasgow/,"glasgow"],[/barcel|barça|barca/,"barca"],[/warriors/,"warriors"],[/dodgers/,"dodgers"],[/argentin/,"argentina"],[/oilers/,"oilers"],[/chiefs/,"chiefs"],[/miami/,"miami"],[/red ?bull|verstappen/,"redbull"],[/trentino|trento/,"trentino"],[/alcaraz/,"alcaraz"],[/topuria/,"topuria"],[/joshua/,"joshua"]];
 function tkey(id){if(!id)return id;if(COLORS[id]||MSG[id])return id;const n=(team(id)?.name||"").toLowerCase();for(const [re,k] of NAMEKEY)if(re.test(n))return k;return id}
 function badge(id){const c=COLORS[tkey(id)];return c?`<span class="badge" style="background:${c.bg};color:${c.fg}" aria-hidden="true">${c.t}</span>`:""}
-const MAINC={barca:["#A50044","#004D98"],warriors:["#1D428A","#FFC72C"],dodgers:["#005A9C"],argentina:["#75AADB","#FFFFFF"],oilers:["#FF4C00","#041E42"],chiefs:["#E31837","#FFB81C"],redbull:["#121F45","#DB0A40"],glasgow:["#14213D"],trentino:["#FFD200","#0B3C8C"],alcaraz:["#AA151B","#F1BF00"],topuria:["#E3242B"],joshua:["#012169","#C8102E"],miami:["#F7B5CD","#231F20"],boca:["#0A2D6E","#F4B400"],fas:["#C8102E","#0033A0"],cruzazul:["#0047AB","#FFFFFF"],palmeiras:["#006437","#FFFFFF"],como:["#114169","#FFFFFF"],nacional:["#00843D","#FFFFFF"]};
+const MAINC={barca:["#A50044","#004D98"],warriors:["#1D428A","#FFC72C"],dodgers:["#005A9C"],argentina:["#75AADB","#FFFFFF"],oilers:["#FF4C00","#041E42"],chiefs:["#E31837","#FFB81C"],redbull:["#121F45","#DB0A40"],glasgow:["#14213D"],trentino:["#FFD200","#0B3C8C"],alcaraz:["#AA151B","#F1BF00"],topuria:["#E3242B"],joshua:["#012169","#C8102E"],miami:["#F7B5CD","#231F20"],boca:["#0A2D6E","#F4B400"],fas:["#C8102E","#0033A0"],cruzazul:["#0047AB","#FFFFFF"],palmeiras:["#006437","#FFFFFF"],como:["#114169","#FFFFFF"],nacional:["#00843D","#FFFFFF"],santos:["#FFFFFF","#111111"]};
 function dayTeams(){const ids=[];for(const b of ST.bets)if(b.status==="pendiente")for(const l of b.legs){const k=tkey(l.teamId);if(k&&MAINC[k]&&!ids.includes(k))ids.push(k)}if(ST.games)for(const id of playingToday()){const k=tkey(id);if(k&&MAINC[k]&&!ids.includes(k))ids.push(k)}return ids}
 function dayColors(){const c=[];dayTeams().forEach(k=>MAINC[k].forEach(x=>{if(!c.includes(x))c.push(x)}));return c}
 const tname=id=>{const t=team(id);return t?badge(id)+esc(t.name):""};
 const lname=l=>l.vname?`${l.vparent?badge(l.vparent):""}${esc(l.vname)} <span class="tag">variante</span>`:tname(l.teamId);
-const MSG={"nacional":["Hoy juega el Verdolaga: que la presión sea de ellos, no tuya.","Nacional en tu boleto: el rey de copas juega, vos seguís la cuota."],"cruzazul":["Hoy juega la Máquina: que ruede, pero vos frená en la cuota del día.","Cruz Azul en tu boleto: corazón celeste, cabeza fría."],"palmeiras":["Hoy juega el Verdão: ganar por poco también es ganar.","Palmeiras en cancha: paciencia de campeón."],"como":["Hoy juega el Como: toque y toque, como tus reglas.","El lago de Como está tranquilo; vos también."],"boca":["Hoy juega Boca: garra xeneize, pero tu cabeza sigue fría.","La Bombonera empuja; vos seguí tus reglas."],"fas":["Hoy juegan los Tigrillos: el FAS va en tu boleto.","Santa Ana ruge hoy; vos apostá con calma."],"barca": ["Hoy el Barça va en tu boleto. Que juegue con el corazón blaugrana y la cabeza fría, igual que vos.", "Més que un club, més que una apuesta: hoy el escudo culé empuja tu camino.", "El Barça nació para dominar la pelota. Vos naciste para dominar tu disciplina. Hoy se juntan.", "Camp Nou en la sangre y el plan en la mano. Hoy toca cobrar a lo culé.", "El Barça no se rinde al primer golpe. Tu sistema tampoco. Vamos, pa."], "warriors": ["Los Warriors van en tu parlay. Paciencia, ritmo y a cerrar el partido como campeones.", "Golden State sabe remontar y sabe rematar. Hoy rematás vos también.", "Gen dorado: los Warriors juegan en equipo y vos jugás con método. Combinación ganadora.", "Hoy el triple puede caer en cualquier momento. Vos ya hiciste tu jugada, ahora a confiar."], "dodgers": ["Los Dodgers van contigo. Turno a turno, carrera a carrera, igual que tu camino: paso a paso.", "Azul de Los Ángeles en tu boleto. Que el bullpen cierre y vos cobrés.", "El béisbol se gana con paciencia, y la paciencia es tu mejor regla. Vamos, Dodgers.", "Cada entrada cuenta. Cada apuesta también. Hoy los Dodgers suman a tu camino."], "argentina": ["La Albiceleste va en tu parlay. Garra, corazón y a cobrar como campeones del mundo.", "Argentina juega con el alma, vos apostás con cabeza. Hoy se da.", "Tres estrellas en el pecho y tu disciplina en la apuesta. Vamos, Argentina.", "La camiseta celeste y blanca no se rinde. Tu método tampoco."], "oilers": ["Los Oilers van en tu boleto. Hielo frío, cabeza fría, y a cobrar.", "Edmonton juega rápido y duro. Vos jugás con orden. Buen día para sumar.", "Que el disco entre y tu saldo suba. Vamos, Oilers.", "Tres periodos de lucha. Una apuesta bien hecha. Hoy los Oilers empujan tu camino."], "chiefs": ["Los Chiefs van en tu parlay. Cuarto período, y los campeones saben cerrar.", "Kansas City sabe ganar los partidos cerrados. Hoy te toca a vos también.", "Rojo y oro en tu boleto. Yarda a yarda, apuesta a apuesta.", "Los Chiefs no se ponen nerviosos en el último cuarto. Vos tampoco."], "redbull": ["Red Bull en tu boleto. Que salga con todo y vos cobrés en la bandera a cuadros.", "Estrategia, ritmo y cero errores: así gana Red Bull, así ganás vos.", "Luces apagadas y a correr. Tu apuesta ya está en la parrilla.", "Cada vuelta suma. Cada apuesta bien hecha también. Vamos, Red Bull."], "glasgow": ["Glasgow Warriors en tu parlay. Fuerza, orden y a empujar hasta el try.", "En el rugby se avanza metro a metro. En tu camino, apuesta a apuesta.", "Los Warriors escoceses no aflojan en el scrum. Vos no aflojás en tu método.", "Hoy se juega con fuerza y se cobra con disciplina. Vamos, Glasgow."], "trentino": ["Trentino va en tu boleto. Recepción limpia, remate firme y a cobrar.", "Punto a punto se gana el set. Apuesta a apuesta se gana el camino.", "El voleibol premia al que no se desespera. Igual que tus reglas.", "Bloqueo, ataque y victoria. Vamos, Trentino."], "alcaraz": ["Alcaraz va en tu parlay. Punto a punto, set a set, hasta cobrar.", "Garra española en la cancha y disciplina en tu apuesta. Buen día para ganar.", "El tenis se gana con la cabeza. Tu camino también. Vamos, Carlitos.", "Cada punto cuenta. Cada regla también. Hoy se juega con todo."], "topuria": ["Topuria va en tu boleto. Puños firmes y cabeza fría, como tu método.", "Cada round es una batalla. Cada apuesta es un paso. Hoy se gana.", "El que entrena con disciplina gana en la jaula. Vos apostás igual.", "Hoy sube al octágono un campeón. Tu apuesta sube con él."], "joshua": ["Joshua va en tu parlay. Paciencia en el ring y potencia cuando toca.", "El boxeo se gana round a round. Tu camino, apuesta a apuesta.", "Guardia arriba y golpe preciso. Así se apuesta, pa.", "Hoy pelea un gigante. Que tu apuesta salga con la mano en alto."], "miami": ["Inter Miami en tu boleto. Que el rosa sume al camino.", "Miami va con todo hoy. Vos con tus reglas. Buen equipo.", "Fútbol con estilo y apuesta con método. Vamos, Inter Miami."]};
+const MSG={"santos":["Hoy juega el Peixe: que la Vila Belmiro empuje.","Santos en tu boleto: el equipo que más apoyás, con cabeza."],"nacional":["Hoy juega el Verdolaga: que la presión sea de ellos, no tuya.","Nacional en tu boleto: el rey de copas juega, vos seguís la cuota."],"cruzazul":["Hoy juega la Máquina: que ruede, pero vos frená en la cuota del día.","Cruz Azul en tu boleto: corazón celeste, cabeza fría."],"palmeiras":["Hoy juega el Verdão: ganar por poco también es ganar.","Palmeiras en cancha: paciencia de campeón."],"como":["Hoy juega el Como: toque y toque, como tus reglas.","El lago de Como está tranquilo; vos también."],"boca":["Hoy juega Boca: garra xeneize, pero tu cabeza sigue fría.","La Bombonera empuja; vos seguí tus reglas."],"fas":["Hoy juegan los Tigrillos: el FAS va en tu boleto.","Santa Ana ruge hoy; vos apostá con calma."],"barca": ["Hoy el Barça va en tu boleto. Que juegue con el corazón blaugrana y la cabeza fría, igual que vos.", "Més que un club, més que una apuesta: hoy el escudo culé empuja tu camino.", "El Barça nació para dominar la pelota. Vos naciste para dominar tu disciplina. Hoy se juntan.", "Camp Nou en la sangre y el plan en la mano. Hoy toca cobrar a lo culé.", "El Barça no se rinde al primer golpe. Tu sistema tampoco. Vamos, pa."], "warriors": ["Los Warriors van en tu parlay. Paciencia, ritmo y a cerrar el partido como campeones.", "Golden State sabe remontar y sabe rematar. Hoy rematás vos también.", "Gen dorado: los Warriors juegan en equipo y vos jugás con método. Combinación ganadora.", "Hoy el triple puede caer en cualquier momento. Vos ya hiciste tu jugada, ahora a confiar."], "dodgers": ["Los Dodgers van contigo. Turno a turno, carrera a carrera, igual que tu camino: paso a paso.", "Azul de Los Ángeles en tu boleto. Que el bullpen cierre y vos cobrés.", "El béisbol se gana con paciencia, y la paciencia es tu mejor regla. Vamos, Dodgers.", "Cada entrada cuenta. Cada apuesta también. Hoy los Dodgers suman a tu camino."], "argentina": ["La Albiceleste va en tu parlay. Garra, corazón y a cobrar como campeones del mundo.", "Argentina juega con el alma, vos apostás con cabeza. Hoy se da.", "Tres estrellas en el pecho y tu disciplina en la apuesta. Vamos, Argentina.", "La camiseta celeste y blanca no se rinde. Tu método tampoco."], "oilers": ["Los Oilers van en tu boleto. Hielo frío, cabeza fría, y a cobrar.", "Edmonton juega rápido y duro. Vos jugás con orden. Buen día para sumar.", "Que el disco entre y tu saldo suba. Vamos, Oilers.", "Tres periodos de lucha. Una apuesta bien hecha. Hoy los Oilers empujan tu camino."], "chiefs": ["Los Chiefs van en tu parlay. Cuarto período, y los campeones saben cerrar.", "Kansas City sabe ganar los partidos cerrados. Hoy te toca a vos también.", "Rojo y oro en tu boleto. Yarda a yarda, apuesta a apuesta.", "Los Chiefs no se ponen nerviosos en el último cuarto. Vos tampoco."], "redbull": ["Red Bull en tu boleto. Que salga con todo y vos cobrés en la bandera a cuadros.", "Estrategia, ritmo y cero errores: así gana Red Bull, así ganás vos.", "Luces apagadas y a correr. Tu apuesta ya está en la parrilla.", "Cada vuelta suma. Cada apuesta bien hecha también. Vamos, Red Bull."], "glasgow": ["Glasgow Warriors en tu parlay. Fuerza, orden y a empujar hasta el try.", "En el rugby se avanza metro a metro. En tu camino, apuesta a apuesta.", "Los Warriors escoceses no aflojan en el scrum. Vos no aflojás en tu método.", "Hoy se juega con fuerza y se cobra con disciplina. Vamos, Glasgow."], "trentino": ["Trentino va en tu boleto. Recepción limpia, remate firme y a cobrar.", "Punto a punto se gana el set. Apuesta a apuesta se gana el camino.", "El voleibol premia al que no se desespera. Igual que tus reglas.", "Bloqueo, ataque y victoria. Vamos, Trentino."], "alcaraz": ["Alcaraz va en tu parlay. Punto a punto, set a set, hasta cobrar.", "Garra española en la cancha y disciplina en tu apuesta. Buen día para ganar.", "El tenis se gana con la cabeza. Tu camino también. Vamos, Carlitos.", "Cada punto cuenta. Cada regla también. Hoy se juega con todo."], "topuria": ["Topuria va en tu boleto. Puños firmes y cabeza fría, como tu método.", "Cada round es una batalla. Cada apuesta es un paso. Hoy se gana.", "El que entrena con disciplina gana en la jaula. Vos apostás igual.", "Hoy sube al octágono un campeón. Tu apuesta sube con él."], "joshua": ["Joshua va en tu parlay. Paciencia en el ring y potencia cuando toca.", "El boxeo se gana round a round. Tu camino, apuesta a apuesta.", "Guardia arriba y golpe preciso. Así se apuesta, pa.", "Hoy pelea un gigante. Que tu apuesta salga con la mano en alto."], "miami": ["Inter Miami en tu boleto. Que el rosa sume al camino.", "Miami va con todo hoy. Vos con tus reglas. Buen equipo.", "Fútbol con estilo y apuesta con método. Vamos, Inter Miami."]};
 const JUEGA={"barca": ["Hoy juega el Barça. Que el Camp Nou sienta que hay un culé disciplinado del otro lado.", "Día de Barça. Visca el Barça, y que hoy brille el escudo.", "Juega el Barça: corazón blaugrana encendido y cabeza fría para apostar.", "El Barça sale a la cancha hoy. Que se note por qué es més que un club."], "warriors": ["Hoy juegan los Warriors. Que caigan los triples y que la defensa aguante.", "Noche de Warriors. A disfrutar el básquet de Golden State.", "Juega Golden State. Que el equipo dorado brille hoy."], "dodgers": ["Hoy juegan los Dodgers. Que batee todo el lineup.", "Día de béisbol azul. Vamos, Dodgers.", "Juegan los Dodgers: que el pitcheo domine y las carreras lleguen."], "argentina": ["Hoy juega Argentina. Que la Albiceleste salga con el alma.", "Día de selección: vamos, Argentina, con todo.", "Juega Argentina. Garra y fútbol de campeón."], "oilers": ["Hoy juegan los Oilers. Que el hielo sea de Edmonton.", "Noche de hockey: vamos, Oilers.", "Juegan los Oilers. Velocidad y goles, que se note."], "chiefs": ["Hoy juegan los Chiefs. Que Kansas City haga temblar el estadio.", "Día de Chiefs: vamos por la victoria.", "Juegan los Chiefs. Que el ataque no pare."], "redbull": ["Hoy corre Red Bull. Que salga como avión.", "Día de carrera: vamos, Red Bull, a buscar la bandera a cuadros.", "Corre Red Bull hoy. Estrategia perfecta y a cruzar primero."], "glasgow": ["Hoy juegan los Glasgow Warriors. Fuerza en el scrum y tries a montones.", "Día de rugby: vamos, Glasgow.", "Juega Glasgow. Que avancen metro a metro hasta ganar."], "trentino": ["Hoy juega Trentino. Que el remate no perdone.", "Día de voleibol: vamos, Trentino.", "Juega Trentino. Bloqueo firme y a ganar el set."], "alcaraz": ["Hoy juega Alcaraz. Que la derecha haga daño.", "Día de tenis: vamos, Carlitos.", "Juega Alcaraz. Garra y talento en la cancha."], "topuria": ["Hoy pelea Topuria. Que salga con todo.", "Noche de pelea: vamos, Topuria.", "Pelea Topuria. Cabeza fría y puños firmes."], "joshua": ["Hoy pelea Joshua. Guardia arriba y a ganar.", "Noche de boxeo: vamos, AJ.", "Pelea Joshua. Que la potencia hable."], "miami": ["Hoy juega Inter Miami. Que el rosa brille.", "Día de Inter Miami: vamos con todo."]};
 function playingToday(date){const t=date||todayISO();return[...new Set((ST.games||[]).filter(g=>g.date===t&&team(g.teamId)?.tier==="principal").map(g=>g.teamId))]}
 const WIN={
@@ -389,19 +390,19 @@ const SKEY="ose-sports";let SP=null;try{SP=JSON.parse(localStorage.getItem(SKEY)
 let spState="";
 const AUTO=["barca","argentina","miami","warriors","dodgers","oilers","chiefs","redbull"];
 const SPORT_EMPTY=d=>!d||!Object.values(d).some(o=>o&&(o.record||(o.events&&o.events.length)));
-async function fetchSports(force){if(!ST)return;if(!force&&SP&&SP.v===6&&Date.now()-SP.at<15*60e3){afterSports(false);return}
+async function fetchSports(force){if(!ST)return;if(!force&&SP&&SP.v===7&&Date.now()-SP.at<15*60e3){afterSports(false);return}
   spState="cargando";if(force)render();
   try{let[dep,tab]=await Promise.all([espnDirect(),tablasDirect()]);
     if((SPORT_EMPTY(dep)||!Object.keys(tab).length)&&DRIVE){try{const r=await fetch(DRIVE.url+(DRIVE.url.includes("?")?"&":"?")+"clave="+encodeURIComponent(DRIVE.key)+"&accion=deportes"+(force?"&fresco=1":"")+"&t="+Date.now());const j=await r.json();
       if(SPORT_EMPTY(dep)&&!SPORT_EMPTY(j.deportes))dep=j.deportes;if(!Object.keys(tab).length&&j.tablas&&Object.keys(j.tablas).length)tab=j.tablas}catch(e){}}
     if(SPORT_EMPTY(dep)){spState="vacio";render();return}
     const teams={};for(const[k,o]of Object.entries(dep))teams[k]={...o,events:(o.events||[]).map(evNorm)};
-    SP={v:6,at:Date.now(),teams,tablas:Object.keys(tab).length?tab:((SP&&SP.tablas)||{})};spState="";try{localStorage.setItem(SKEY,JSON.stringify(SP))}catch(e){}
+    SP={v:7,at:Date.now(),teams,tablas:Object.keys(tab).length?tab:((SP&&SP.tablas)||{})};spState="";try{localStorage.setItem(SKEY,JSON.stringify(SP))}catch(e){}
     afterSports(true)}catch(e){spState="error";render()}}
 function afterSports(rr){const a=document.activeElement;if(a&&a.dataset&&(a.dataset.bind||a.dataset.gs)){setTimeout(()=>afterSports(rr),4000);return}
   const ch=syncGames(),c2=autoLegs();if(ch||c2){commit();return}if(rr)render()}
 const ESPN="https://site.api.espn.com/apis/site/v2/sports/";
-const EQ={nacional:[["soccer","col.1","5264"],["soccer","col.copa","5264"],["soccer","conmebol.libertadores","5264"],["soccer","conmebol.sudamericana","5264"]],cruzazul:[["soccer","mex.1","218"],["soccer","concacaf.champions","218"]],palmeiras:[["soccer","bra.1","2029"],["soccer","conmebol.libertadores","2029"],["soccer","bra.copa_do_brazil","2029"],["soccer","bra.camp.paulista","2029"]],como:[["soccer","ita.1","2572"],["soccer","uefa.champions","2572"],["soccer","ita.coppa_italia","2572"]],boca:[["soccer","arg.1","5"],["soccer","conmebol.libertadores","5"],["soccer","conmebol.sudamericana","5"],["soccer","arg.copa","5"]],fas:[["soccer","slv.1","7229"],["soccer","concacaf.central.american.cup","7229"]],barca:[["soccer","esp.1","83"],["soccer","uefa.champions","83"],["soccer","esp.copa_del_rey","83"],["soccer","esp.super_cup","83"]],argentina:[["soccer","fifa.friendly","202"],["soccer","fifa.worldq.conmebol","202"]],
+const EQ={santos:[["soccer","bra.1","2674"],["soccer","conmebol.libertadores","2674"],["soccer","conmebol.sudamericana","2674"],["soccer","bra.copa_do_brazil","2674"],["soccer","bra.camp.paulista","2674"]],cruzazul:[["soccer","mex.1","218"],["soccer","concacaf.champions","218"]],boca:[["soccer","arg.1","5"],["soccer","conmebol.libertadores","5"],["soccer","conmebol.sudamericana","5"],["soccer","arg.copa","5"]],fas:[["soccer","slv.1","7229"],["soccer","concacaf.central.american.cup","7229"]],barca:[["soccer","esp.1","83"],["soccer","uefa.champions","83"],["soccer","esp.copa_del_rey","83"],["soccer","esp.super_cup","83"]],argentina:[["soccer","fifa.friendly","202"],["soccer","fifa.worldq.conmebol","202"]],
  miami:[["soccer","usa.1","20232"],["soccer","concacaf.champions","20232"]],warriors:[["basketball","nba","gs"]],dodgers:[["baseball","mlb","lad"]],oilers:[["hockey","nhl","edm"]],chiefs:[["football","nfl","kc"]]};
 async function espnDirect(){const out={},now=Date.now(),desde=now-240*864e5,hasta=now+10*864e5,jobs=[];
   const get=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -426,7 +427,7 @@ async function espnDirect(){const out={},now=Date.now(),desde=now-240*864e5,hast
       (race.competitors||[]).forEach(x=>{if(x.athlete&&/Verstappen/.test(x.athlete.displayName||""))pos="Verstappen P"+x.order});
       o.events.push({id:ev.id,date:race.date||ev.date,name:ev.shortName||ev.name,lg:"F1",lc:"f1",done:!!st.completed,res:pos})})}));
   await Promise.all(jobs);for(const o of Object.values(out))o.events.sort((a,b)=>a.date<b.date?-1:1);return out}
-const TABLAS_ESPN={"col.1":"soccer/col.1","mex.1":"soccer/mex.1","bra.1":"soccer/bra.1","ita.1":"soccer/ita.1","arg.1":"soccer/arg.1","conmebol.libertadores":"soccer/conmebol.libertadores","conmebol.sudamericana":"soccer/conmebol.sudamericana","slv.1":"soccer/slv.1","concacaf.central.american.cup":"soccer/concacaf.central.american.cup","esp.1":"soccer/esp.1","uefa.champions":"soccer/uefa.champions",nba:"basketball/nba",mlb:"baseball/mlb",nhl:"hockey/nhl",nfl:"football/nfl",f1:"racing/f1"};
+const TABLAS_ESPN={"mex.1":"soccer/mex.1","bra.1":"soccer/bra.1","arg.1":"soccer/arg.1","conmebol.libertadores":"soccer/conmebol.libertadores","conmebol.sudamericana":"soccer/conmebol.sudamericana","slv.1":"soccer/slv.1","concacaf.central.american.cup":"soccer/concacaf.central.american.cup","esp.1":"soccer/esp.1","uefa.champions":"soccer/uefa.champions",nba:"basketball/nba",mlb:"baseball/mlb",nhl:"hockey/nhl",nfl:"football/nfl",f1:"racing/f1"};
 function filaT(en){const t=en.team||en.athlete||{},st=en.stats||[];
   const s=(...ns)=>{for(const n of ns){const x=st.find(z=>z.name===n||z.type===n||z.abbreviation===n);if(x){const v=x.value!=null?x.value:parseFloat(x.displayValue);if(v!=null&&!isNaN(v))return v}}return null};
   const ra=st.find(z=>z.name==="streak");
@@ -602,7 +603,7 @@ function restartAdvice(m){
   return{html:out.join(""),ready:paidSince&&!o.length}}
 
 /* ---------- v32: datos de ESPN, colores, cuota del día ---------- */
-const TL={nacional:["col.1"],cruzazul:["mex.1"],palmeiras:["bra.1","conmebol.libertadores"],como:["ita.1","uefa.champions"],boca:["arg.1","conmebol.libertadores","conmebol.sudamericana"],fas:["slv.1","concacaf.central.american.cup"],barca:["esp.1","uefa.champions"],warriors:["nba"],dodgers:["mlb"],oilers:["nhl"],chiefs:["nfl"],redbull:["f1"]};
+const TL={santos:["bra.1","conmebol.libertadores"],cruzazul:["mex.1"],boca:["arg.1","conmebol.libertadores","conmebol.sudamericana"],fas:["slv.1","concacaf.central.american.cup"],barca:["esp.1","uefa.champions"],warriors:["nba"],dodgers:["mlb"],oilers:["nhl"],chiefs:["nfl"],redbull:["f1"]};
 const COLN={V:"verde",A:"amarillo",R:"rojo"};
 const ORD={V:0,A:1,R:2};
 const CUO0={c1:{V:1.12,A:1.08,R:1.08},c2:{VV:1.21,VA:1.16,VR:1.16,AA:1.12,AR:1.12,RR:1.12},
@@ -613,7 +614,7 @@ const CUO0={c1:{V:1.12,A:1.08,R:1.08},c2:{VV:1.21,VA:1.16,VR:1.16,AA:1.12,AR:1.1
  rb:{s:1.08,q:1.09,1:1.12,2:1.16,3:1.20,4:1.22,5:1.24}};
 function CU(){const s=ST.settings;if(!s.cuotas)s.cuotas=JSON.parse(JSON.stringify(CUO0));
   for(const g in CUO0){s.cuotas[g]=s.cuotas[g]||{};for(const k in CUO0[g])if(!(s.cuotas[g][k]>0))s.cuotas[g][k]=CUO0[g][k]}return s.cuotas}
-const teamIdOfKey=k=>(ST.teams.find(t=>t.tier==="principal"&&tkey(t.id)===k)||{}).id;
+const teamIdOfKey=k=>(ST.teams.find(t=>(t.tier==="principal"||t.tier==="auxiliar")&&tkey(t.id)===k)||{}).id;
 const hhmm=iso=>{const d=new Date(iso);return pad(d.getHours())+":"+pad(d.getMinutes())};
 function hm12(t){if(!t)return"";const[h,m]=t.split(":").map(Number);return`${h%12||12}:${pad(m)} ${h<12?"a. m.":"p. m."}`}
 const LCN={"col.1":"Liga BetPlay","col.copa":"Copa BetPlay","mex.1":"Liga MX","bra.1":"Brasileirão","bra.copa_do_brazil":"Copa de Brasil","bra.camp.paulista":"Paulistão","ita.1":"Serie A","ita.coppa_italia":"Coppa Italia","arg.1":"Liga Profesional","arg.copa":"Copa Argentina","conmebol.libertadores":"Libertadores","conmebol.sudamericana":"Sudamericana","slv.1":"Liga Mayor","concacaf.central.american.cup":"Copa Centroamericana","esp.1":"LaLiga","uefa.champions":"Champions League","esp.copa_del_rey":"Copa del Rey","esp.super_cup":"Supercopa","fifa.friendly":"Amistoso","fifa.worldq.conmebol":"Eliminatorias","usa.1":"MLS","concacaf.champions":"Concacaf Champions Cup",nba:"NBA",mlb:"MLB",nhl:"NHL",nfl:"NFL",f1:"Fórmula 1"};
@@ -718,7 +719,7 @@ function tablaCard(id){const k=tkey(id),lcs=TL[k];
      <p class="small muted" style="margin:6px 0 0">${ne&&ne.oid?"Resaltado: tu equipo y el próximo rival.":"Resaltado: tu equipo."}</p></div>`}
   return h}
 /* ---------- picks agrupados ---------- */
-const PGRP=[["res","Resultado"],["ata","Goles o puntos de tu equipo"],["def","Del rival"],["total","Total del partido"],["hcp","Hándicap"],["rem","Remates"],["fal","Faltas"],["jug","Jugadores"],["otro","Otros"]];
+const PGRP=[["res","Resultado"],["ata","Goles o puntos de tu equipo"],["def","Del rival"],["total","Total del partido"],["hcp","Hándicap"],["jug","Jugadores"],["rem","Remates"],["fal","Faltas"],["otro","Otros"]];
 function guessTipo(text,player){const t=(text||"").toLowerCase();
   if(player||/curry|yaxe|podz|ohtani|santos|verstappen|rebote|asistencia/.test(t))return"jug";
   if(/h[aá]ndicap/.test(t))return"hcp";if(/remate|tiros?\b/.test(t))return"rem";if(/falta/.test(t))return"fal";if(/victoria|gana/.test(t))return"res";
@@ -781,7 +782,7 @@ function checks(d){
     const otro=d.method==="cabo"?"tommy":d.method==="tommy"?"cabo":null;
     if(otro&&liveAttempt(otro)){const ob=ST.bets.filter(b=>b.method===otro&&b.date===d.date),ot=new Set(ob.flatMap(b=>b.legs.map(l=>l.teamId)));
       const rep=teams.filter(t=>ot.has(t));if(rep.length)w.push({e:1,lk:1,t:`🔒 Regla 23: ${rep.map(shn).join(", ")} ya va en la apuesta de ${M[otro].name} ese día.`});
-      if(d.method==="cabo"&&!ob.length)w.push({e:1,lk:1,t:"🔒 Regla 24: primero va la apuesta del Camino ese día."});}
+      if(d.method==="cabo"&&!ob.length)w.push({e:1,lk:1,t:"🔒 Regla 24: primero va la apuesta de Skipper ese día."});}
     if(ST.bets.some(b=>b.method===d.method&&b.status==="perdida"&&b.date===d.date))w.push({e:1,lk:1,t:"🔒 Regla 19: hoy ya perdiste una apuesta. Ese día ya no se apuesta."});
     const pl=playingToday(d.date),npl=pl.length;
     if(!npl)w.push({e:1,lk:1,t:"🔒 Regla 12: ese día no juega ningún principal ni corre Red Bull. No se apuesta."});
@@ -811,7 +812,7 @@ function checks(d){
   legs.filter(l=>!l.pickId&&!l.vname).forEach(l=>w.push({t:`“${l.text}” no está en tu lista de picks.`}));
   legs.filter(l=>/tarjeta|c[oó]rner|falta/i.test(l.text)).forEach(l=>w.push({t:`“${l.text}”: no apuestas tarjetas, córners ni faltas.`}));
   if(d.method==="ragnar"&&!d.sonadora&&legs.length>4)w.push({t:`Llevás ${legs.length} picks. Regla 21: máximo 4 por apuesta.`});
-  return w}
+  return w.map(x=>x.lk?{t:x.t.replace("🔒","⚠️"),rk:1}:x)}
 
 /* ---------- vistas ---------- */
 const ICON={
@@ -834,7 +835,7 @@ function migPlan5(){if(ST.settings.plan5)return false;ST.settings.plan5=true;con
   setR(5,"Estadísticas de jugadores: en el camino y en Cabo solo se permiten Puntos combinados de Warriors de 15 o menos.");
   setR(6,"En Rico no hay reglas: monto, cuota y picks libres.");
   setR(13,"Cuota máxima según los principales que juegan ese día (no aplica en Skipper): 1 → 1.11 · 2 → 1.13 entre semana, 1.21 finde · 3 → 1.16 entre semana, 1.21 finde · 4 o más → 1.26.");
-  setR(16,"Al llegar a $250 se divide: $150 pasan a Cabo y el resto vuelve a empezar el camino. Cuando el camino vuelve a $250, Cabo se retira esté donde esté.");
+  setR(16,"Al llegar a $250 se divide: $150 pasan a Cabo y el resto vuelve a empezar en Skipper. Cuando Skipper vuelve a $250, Cabo se retira esté donde esté.");
   if(!ST.rules.some(q=>q.id==="r5_23"))ST.rules.push({id:"r5_23",text:"El camino y Cabo nunca llevan los mismos equipos el mismo día."},{id:"r5_24",text:"Primero se apuesta el camino. Cabo solo con principales que queden libres; si no hay, Cabo descansa."},{id:"r5_25",text:"Los picks nuevos se agregan desde Equipos, nunca desde Apostar."});
   // picks: merge Warriors team points, remove picks used once, sort by use
   const wp=ST.picks.filter(p=>tkey(p.teamId)==="warriors"&&!p.player&&/punto/i.test(p.text));
@@ -928,13 +929,64 @@ function migTeams41(){const s=ST.settings;if(s.teams41)return false;s.teams41=tr
     P(tid,`Más de __ goles de ${nm}`,"ata");P(tid,"Más de __ goles en el partido","total");P(tid,"Menos de __ goles en el partido","total");
     P(tid,`Más de __ remates de ${nm}`,"rem");P(tid,`Más de __ remates al arco de ${nm}`,"rem");P(tid,"Más de __ faltas en el partido","fal");P(tid,`Handicap +__ de ${nm}`,"hcp")}
   return true}
+function migFix45(){const s=ST.settings;if(s.fix45)return false;s.fix45=true;s.r14modo="avisar";
+  const a11=ST.attempts.find(x=>x.id==="tommyt2go68x"),b17=ST.bets.find(x=>x.id==="bogsigoh"),cabo=ST.attempts.find(x=>x.id==="cabonzmrdmt"),c12=ST.attempts.find(x=>x.id==="tommygcxfifo"),b22=ST.bets.find(x=>x.id==="b6flg3y9");
+  if(!a11||!b17||!cabo||!c12||!b22||b17.status!=="ganada"||b22.method!=="tommy")return true;
+  const ins=(mv)=>{const i=ST.moves.findIndex(x=>x.date>mv.date);if(i<0)ST.moves.push(mv);else ST.moves.splice(i,0,mv)};
+  /* 17/12: el hándicap fue a los Stars y perdió; repuso $138.51 de su bolsillo */
+  b17.status="perdida";b17.ret=0;b17.bolsillo=138.51;
+  b17.legs=[{...b17.legs[0]},{text:"Handicap +3.5 de Stars (rival)",teamId:"oilers",linea:3.5,ok:false}];
+  a11.capital=r2(a11.capital+138.51);
+  ins({id:uid(),date:"2026-12-17",type:"entrada",method:"tommy",amount:138.51,note:"De tu bolsillo: repone la apuesta del 17/12 (ciclo 11)"});
+  /* 22/12: la apuesta era de Cabo, $150 a 1.11 */
+  const pk=(t,re)=>(ST.picks.find(p=>p.teamId===t&&re.test(p.text))||{}).id;
+  Object.assign(b22,{method:"cabo",attemptId:cabo.id,fase:"C",stake:150,cuota:1.11,target:r2(150*1.11),status:"perdida",ret:0});
+  b22.legs=[{pickId:b22.legs[0].pickId,text:"20 puntos combinados de Yaxe",teamId:"warriors",linea:20,ok:true},{pickId:b22.legs[1].pickId,text:"15 puntos combinados de Podz",teamId:"warriors",linea:15,ok:true},{text:"Más de 5 puntos de Brandon Williams",teamId:"warriors",linea:5,ok:false}];
+  cabo.status="caido";cabo.end="2026-12-22";delete cabo.how;
+  /* quitar los ajustes a mano del 23/12 y el ciclo 13 viejo */
+  ST.moves=ST.moves.filter(x=>!["9hdlrc7","8ze4bhp","f7jvsb6","0nzgf3u"].includes(x.id));
+  ST.attempts=ST.attempts.filter(x=>x.id!=="tommy9cw7akn");
+  /* 23/12: los $100.85 del ciclo 12 se jugaron en Rico (8 picks a 2.48) */
+  c12.status="cerrado";c12.end="2026-12-23";c12.how="terminado";
+  ins({id:uid(),date:"2026-12-23",type:"traspaso",method:"ragnar",from:c12.id,amount:100.85,note:"Ciclo 12 pasa a Rico (apuesta de 8 picks)"});
+  const cu=pk("warriors",/__ puntos de Curry/);
+  ST.bets.push({id:"b"+uid(),method:"ragnar",attemptId:null,date:"2026-12-23",stake:100.85,cuota:2.48,target:r2(100.85*2.48),status:"perdida",ret:0,legs:[
+    {text:"20 puntos de Wembanyama",ok:true},{text:"20 puntos de Giannis",ok:true},{text:"20 puntos de Mitchell",ok:true},{...(cu?{pickId:cu}:{}),text:"20 puntos de Curry",teamId:"warriors",linea:20,ok:true},
+    {text:"15 puntos de Booker",ok:true},{text:"15 puntos de Sengun",ok:true},{text:"20 puntos de Tatum",ok:true},{text:"25 puntos de Luka",ok:false}]});
+  /* dinero nuevo: $100.85 → Skipper $75.85 + Rico $25 */
+  const n=ST.attempts.filter(x=>x.method==="tommy").length+1;
+  ST.attempts.push({id:"tommy"+uid(),method:"tommy",n,start:"2026-12-23",capital:75.85,status:"vivo",end:null,camino:true});
+  ST.moves.push({id:uid(),date:"2026-12-23",type:"entrada",method:"tommy",amount:75.85,note:`Inicio ciclo ${n}`});
+  ST.moves.push({id:uid(),date:"2026-12-23",type:"entrada",method:"ragnar",amount:25,note:"Bolsa de Rico"});
+  return true}
+function migTeams45(){const s=ST.settings;if(s.teams45)return false;s.teams45=true;
+  const tier={barca:"principal",warriors:"principal",dodgers:"principal",oilers:"principal",chiefs:"principal",argentina:"principal",redbull:"principal",
+    boca:"auxiliar",miami:"auxiliar",santos:"auxiliar",cruzazul:"auxiliar",fas:"auxiliar",palmeiras:"fuera",como:"fuera",nacional:"fuera"};
+  if(!ST.teams.some(t=>tkey(t.id)==="santos"))ST.teams.push({id:"santos",name:"Santos",sport:"Fútbol",tier:"auxiliar"});
+  for(const t of ST.teams){const k=tkey(t.id);if(tier[k])t.tier=tier[k]}
+  const P=(text,tipo)=>{if(!ST.picks.some(p=>p.teamId==="santos"&&p.text===text))ST.picks.push({id:"p"+uid(),teamId:"santos",text,tipo,player:false,lineas:defLines({teamId:"santos",text}),baseUsed:0,baseHit:0})};
+  P("Victoria de Santos","res");P("Más de __ goles de Santos","ata");P("Más de __ goles en el partido","total");P("Menos de __ goles en el partido","total");
+  P("Handicap +__ de Santos","hcp");P("Más de __ remates de Santos","rem");P("Más de __ remates al arco de Santos","rem");
+  for(const r of ST.rules||[])if(r&&typeof r.text==="string")r.text=r.text.replace(/\b[Ee]l camino\b/g,"Skipper").replace(/\bdel Camino\b/g,"de Skipper");
+  return true}
+function migPicks45(){const s=ST.settings;if(s.picks45)return false;s.picks45=true;
+  const cl=t=>String(t||"").replace(/\s+/g," ").trim().replace(/[.\s]+$/,"").replace(/ combinados por /i," combinados de ");
+  const nk=t=>cl(t).toLowerCase();
+  for(const p of ST.picks){p.text=cl(p.text);if(p.tipo!=="jug"&&/curry|yaxe|podz|triples|rebotes?|asistencias?|yardas|walker|mahomes|kelce|ohtani|mcdavid|draisaitl|messi/i.test(p.text))p.tipo="jug"}
+  for(const b of ST.bets)for(const l of b.legs||[])if(l.text)l.text=cl(l.text);
+  const keep={},map={};
+  for(const p of ST.picks){const k=p.teamId+"|"+nk(p.text);const o=keep[k];if(!o){keep[k]=p;continue}
+    o.baseUsed=(o.baseUsed||0)+(p.baseUsed||0);o.baseHit=(o.baseHit||0)+(p.baseHit||0);
+    if(p.lineas&&p.lineas.length){o.lineas=[...new Set([...(o.lineas||[]),...p.lineas])].sort((a,b)=>a-b)}if(p.player)o.player=true;map[p.id]=o.id}
+  if(Object.keys(map).length){ST.picks=ST.picks.filter(p=>!map[p.id]);for(const b of ST.bets)for(const l of b.legs||[])if(map[l.pickId])l.pickId=map[l.pickId]}
+  return true}
 function migTeams42(){const s=ST.settings;if(s.teams42)return false;s.teams42=true;
   if(!ST.teams.some(t=>t.id==="nacional"||tkey(t.id)==="nacional"))ST.teams.push({id:"nacional",name:"Atlético Nacional",sport:"Fútbol",tier:"principal"});
   const P=(text,tipo)=>{if(!ST.picks.some(p=>p.teamId==="nacional"&&p.text===text))ST.picks.push({id:"p"+uid(),teamId:"nacional",text,tipo,player:false,lineas:defLines({teamId:"nacional",text}),baseUsed:0,baseHit:0})};
   P("Más de __ goles de Nacional","ata");P("Más de __ goles en el partido","total");P("Menos de __ goles en el partido","total");
   P("Más de __ remates de Nacional","rem");P("Más de __ remates al arco de Nacional","rem");P("Más de __ faltas en el partido","fal");P("Handicap +__ de Nacional","hcp");
   return true}
-function migrate(){if(!ST)return false;let r=migRules();if(migTeams42())r=true;if(migTeams41())r=true;if(migFix40())r=true;if(migQatar39())r=true;if(migTeams37())r=true;if(migHcp36())r=true;if(migPW35())r=true;if(migRules9())r=true;if(migPicks33())r=true;if(migRules8())r=true;if(migPicks32())r=true;if(migPlan5())r=true;if(migRules6())r=true;if(migRules7())r=true;if(!ST.settings.undoAnadir){const n0=ST.moves.length;ST.moves=ST.moves.filter(mv=>!/^Añadido al intento|^Saldo de Bet365 que no estaba en la app/.test(mv.note||""));ST.settings.undoAnadir=true;r=true}if(!ST.settings.rules4){const x=ST.rules.find(q=>/En Cabo s[ií] se permiten/.test(q.text));if(x)x.text="En Rico sí se permiten estadísticas de jugadores. En Skipper, Kowalski y Cabo no (salvo de los Warriors).";ST.settings.rules4=true;r=true}return migrate0()||r}
+function migrate(){if(!ST)return false;let r=migRules();if(migTeams45())r=true;if(migPicks45())r=true;if(migFix45())r=true;if(migTeams42())r=true;if(migTeams41())r=true;if(migFix40())r=true;if(migQatar39())r=true;if(migTeams37())r=true;if(migHcp36())r=true;if(migPW35())r=true;if(migRules9())r=true;if(migPicks33())r=true;if(migRules8())r=true;if(migPicks32())r=true;if(migPlan5())r=true;if(migRules6())r=true;if(migRules7())r=true;if(!ST.settings.undoAnadir){const n0=ST.moves.length;ST.moves=ST.moves.filter(mv=>!/^Añadido al intento|^Saldo de Bet365 que no estaba en la app/.test(mv.note||""));ST.settings.undoAnadir=true;r=true}if(!ST.settings.rules4){const x=ST.rules.find(q=>/En Cabo s[ií] se permiten/.test(q.text));if(x)x.text="En Rico sí se permiten estadísticas de jugadores. En Skipper, Kowalski y Cabo no (salvo de los Warriors).";ST.settings.rules4=true;r=true}return migrate0()||r}
 function migrate0(){
   if(ST.settings.seedTeams2&&!ST.settings.seedTeams3){const nk=NEW_TEAMS.map(x=>x[0]);
     for(const t of ST.teams){const k=tkey(t.id);if(!nk.includes(k))continue;t.tier="principal";
@@ -978,10 +1030,10 @@ function viewInicio(){
   return h}
 
 function camCard(){const m="tommy",a=liveAttempt(m),last=lastAttempt(m),pl=P(),rf=respFund();
-  let h=`<div class="met" style="--c:${a?FC[camFb(attemptBal(a),a)]:M[m].c}" data-act="detail" data-id="${m}" role="button" tabindex="0"><div class="met-h"><span class="met-name">Camino</span>`;
+  let h=`<div class="met" style="--c:${a?FC[camFb(attemptBal(a),a)]:M[m].c}" data-act="detail" data-id="${m}" role="button" tabindex="0"><div class="met-h"><span class="met-name">Skipper</span>`;
   if(a){const bal=attemptBal(a),f=camFb(bal,a),p=pendingOf(m)[0],es=camEstado(a),cap=camCapF(f,a);
     h+=`<span class="pill vivo">${camLabel(a)}</span></div><div class="met-bal"><span class="num">${money(bal)}</span><span class="muted small">${cap<Infinity?"hacia "+money(cap):"sin meta"}${f==="C"?` <button class="link" style="font-size:13px" data-act="cammeta">cambiar meta</button>`:""}</span></div>`;
-    if(es==="dividir"){const cb=liveAttempt("cabo");h+=`<p class="one"><b>¡Llegaste a ${money(pl.k)}!</b> ${cb?`Primero se retira Cabo (${money(attemptBal(cb))}). Después `:""}${money(pl.ca)} pasan a Cabo y ${money(r2(bal-pl.ca))} siguen el camino.</p><button class="btn pri" style="margin-top:8px" data-act="dividir">Dividir</button>`}
+    if(es==="dividir"){const cb=liveAttempt("cabo");h+=`<p class="one"><b>¡Llegaste a ${money(pl.k)}!</b> ${cb?`Primero se retira Cabo (${money(attemptBal(cb))}). Después `:""}${money(pl.ca)} pasan a Cabo y ${money(r2(bal-pl.ca))} siguen en Skipper.</p><button class="btn pri" style="margin-top:8px" data-act="dividir">Dividir</button>`}
     else if(es==="pasar")h+=`<p class="one"><b>¡Llegaste a ${money(pl.k)}!</b> Apartá ${money(pl.ap)} de respaldo y Cabo arranca con ${money(r2(bal-pl.ap))}.</p><button class="btn pri" style="margin-top:8px" data-act="camcabo">Apartar ${money(pl.ap)} y pasar a Cabo</button>`;
     else if(es==="sinmeta")h+=`<p class="one">Cabo arrancó con ${money(bal)}. Poné tu meta.</p><button class="btn pri" style="margin-top:8px" data-act="cammeta">Poner meta de Cabo</button>`;
     else if(es==="meta")h+=`<p class="one"><b>¡Cabo llegó a ${money(a.meta)}!</b> Retirás todo y Skipper vuelve a empezar con ${money(pl.re)} del respaldo.</p><button class="btn pri" style="margin-top:8px" data-act="camretiro">Retirar ${money(bal)}</button>`;
@@ -996,13 +1048,13 @@ function camCard(){const m="tommy",a=liveAttempt(m),last=lastAttempt(m),pl=P(),r
   return h+`</div>`}
 function caboCard(){const m="cabo",a=liveAttempt(m),last=lastAttempt(m),pl=P();
   let h=`<div class="met" style="--c:var(--rick)"${a?` data-act="detail" data-id="cabo" role="button" tabindex="0"`:""}><div class="met-h"><span class="met-name">Cabo</span>`;
-  if(!a)return h+`<span class="pill caido">${last?(last.status==="cerrado"?"Retirado":"Caído"):"Cerrado"}</span></div><p class="one">Se abre cuando el camino llegue a ${money(pl.k)}: ${money(pl.ca)} pasan a Cabo.</p></div>`;
+  if(!a)return h+`<span class="pill caido">${last?(last.status==="cerrado"?"Retirado":"Caído"):"Cerrado"}</span></div><p class="one">Se abre cuando Skipper llegue a ${money(pl.k)}: ${money(pl.ca)} pasan a Cabo.</p></div>`;
   const bal=attemptBal(a),es=camEstado(a),p=pendingOf(m)[0],n=betsOfAttempt(a).length+(p?0:1);
   h+=`<span class="pill vivo">Apuesta ${n}</span></div><div class="met-bal"><span class="num">${money(bal)}</span><span class="muted small">${a.meta?"hacia "+money(a.meta):"sin meta"} <button class="link" style="font-size:13px" data-act="cabometa">cambiar meta</button></span></div>`;
   if(es==="sinmeta")h+=`<button class="btn pri" style="margin-top:8px" data-act="cabometa">Poner meta de Cabo</button>`;
   else if(es==="meta")h+=`<p class="one"><b>¡Cabo llegó a ${money(a.meta)}!</b> Retirá todo.</p><button class="btn pri" style="margin-top:8px" data-act="caboretiro">Retirar ${money(bal)}</button>`;
   else if(p)h+=`<p class="one">En juego: ${money(p.stake)} a ${p.cuota.toFixed(2)} → meta ${money(p.target)}</p>`;
-  else{const q=cuotaDia(todayISO());h+=`<p class="one">Hoy mete <b>${money(bal)}</b> → <b>${money(targetFor(m,bal))}</b>${q?` · cuota del día hasta <b>${q.cap.toFixed(2)}</b>`:""}</p><p class="small muted" style="margin:4px 0 0">${liveAttempt("tommy")?"Primero el camino, y nunca los mismos equipos.":"El Camino está guardado: Cabo juega solo, sin esperar al Camino."} Tocá aquí para ver los pasos.</p>`}
+  else{const q=cuotaDia(todayISO());h+=`<p class="one">Hoy mete <b>${money(bal)}</b> → <b>${money(targetFor(m,bal))}</b>${q?` · cuota del día hasta <b>${q.cap.toFixed(2)}</b>`:""}</p><p class="small muted" style="margin:4px 0 0">${liveAttempt("tommy")?"Primero Skipper, y nunca los mismos equipos.":"Skipper está guardado: Cabo juega solo, sin esperar a Skipper."} Tocá aquí para ver los pasos.</p>`}
   const pct=a.meta?Math.min(100,(bal-a.capital)/Math.max(1,a.meta-a.capital)*100):0;
   h+=`<div class="prog"><i style="width:${Math.max(0,pct).toFixed(0)}%"></i></div>`;
   if(es!=="meta"&&!p)h+=`<button class="link small" style="margin-top:8px" data-act="caboretiro">Retirar ahora</button>`;
@@ -1043,7 +1095,7 @@ function rickDetail(){const r=rickStats();
 function ragnarCard(){const f=ragnarFund(),alive=ragnarAlive();
   return`<div class="met" style="--c:var(--ragnar)" data-act="detail" data-id="ragnar" role="button" tabindex="0"><div class="met-h"><span class="met-name">Rico</span><span class="pill ${alive?"vivo":"caido"}">La caja</span></div>
    <div class="met-bal"><span class="num">${money(f)}</span></div>
-   <p class="one">${f<-0.004?`Usó ${money(-f)} de tu saldo`:`Libre para apostar: ${money(ragnarFree())}`}</p></div>`}
+   <p class="one">${f<-0.004?`Usó ${money(-f)} de tu saldo`:`Libre para apostar: ${money(ragnarFree())}`}</p><p class="small muted" style="margin:2px 0 0">Guía: verde $5 · amarillo $3 · rojo $1–2</p></div>`}
 
 function pendCard(b){
   const r=UI.resolve[b.id]||(UI.resolve[b.id]={ret:r2(b.stake*b.cuota)});
@@ -1055,7 +1107,7 @@ function pendCard(b){
    <label class="f">Cobro real si ganó</label><input class="in" type="text" inputmode="decimal" autocomplete="off" value="${r.ret}" data-bind="ret" data-id="${b.id}">
    <div class="row" style="margin-top:12px"><button class="btn win" data-act="settle" data-id="${b.id}" data-v="ganada">Ganó</button><button class="btn loss" data-act="settle" data-id="${b.id}" data-v="perdida">Perdió</button><button class="btn" data-act="cashout" data-id="${b.id}">Retiró</button><button class="link" data-act="delbet" data-id="${b.id}" style="margin-left:auto">Borrar</button></div></div>`}
 
-const INFO={"tommy": "Un camino que se repite. Skipper: de $50 a $150. Kowalski: de $150 a $250. Los dos apuestan a la cuota del día (según cuántos principales juegan y el color de cada rival). Al llegar a $250 se divide: $150 pasan a Cabo, que sube hasta tu meta, y el resto vuelve a empezar el camino. Cuando el camino vuelve a $250, Cabo se retira esté donde esté y se divide otra vez. Si cae Cabo, el camino sigue; si cae el camino, Cabo sigue.", "walter": "De $50 a $100 subes de $10 en $10; desde $100, de $20 en $20. Lo que sobra va a Rico.", "ragnar": "La caja: aquí llega lo que sobra de Skipper y Kowalski. Apuestas a tus equipos con $3, $5 o $10.", "rick": "Libre: sin meta ni cuota. Apuesta con el saldo disponible y lo ganado regresa ahí.", "cabo": "Recibe $150 cuando el Camino llega a $250 y sube metiendo todo, a la cuota del día, hasta tu meta. La meta solo se puede bajar. Si el Camino está guardado, Cabo juega solo."};
+const INFO={"tommy": "Un camino que se repite. Skipper: de $50 a $150. Kowalski: de $150 a $250. Los dos apuestan a la cuota del día (según cuántos principales juegan y el color de cada rival). Al llegar a $250 se divide: $150 pasan a Cabo, que sube hasta tu meta, y el resto vuelve a empezar en Skipper. Cuando Skipper vuelve a $250, Cabo se retira esté donde esté y se divide otra vez. Si cae Cabo, Skipper sigue; si cae Skipper, Cabo sigue.", "walter": "De $50 a $100 subes de $10 en $10; desde $100, de $20 en $20. Lo que sobra va a Rico.", "ragnar": "Una bolsa chiquita para apostar al resultado de tus equipos, sin cuota fija. Guía según el rival: verde $5, amarillo $3, rojo $1–2. Es solo guía, vos decidís.", "rick": "Libre: sin meta ni cuota. Apuesta con el saldo disponible y lo ganado regresa ahí.", "cabo": "Recibe $150 cuando Skipper llega a $250 y sube metiendo todo, a la cuota del día, hasta tu meta. La meta solo se puede bajar. Si Skipper está guardado, Cabo juega solo."};
 function viewDetail(m){
   let h=`<button class="back" data-act="back">‹ Inicio</button><h1 style="color:${M[m].c}">${M[m].name}</h1><p class="muted small" style="margin:6px 0 12px">${INFO[m]}</p>`;
   if(m==="rick")return h+rickDetail();
@@ -1071,13 +1123,13 @@ function viewDetail(m){
     let cur=bal;const start=bs.length+1;
     if(m==="tommy"||m==="cabo"){const end=m==="cabo"?(a.meta||cur):a.cabo?(a.meta||cur):P().k;if(!pendingOf(m).length){let dt=parseISO(todayISO()),d=start;while(cur<end-1e-9&&d<start+60){if(ST.settings.descanso!=null&&ST.settings.descanso!==""&&dt.getDay()===+ST.settings.descanso){dt.setDate(dt.getDate()+1);continue}const ds=toISO(dt),tg=camTarget(cur,ds,a);h+=`<li class="fut"><span class="d">${d}</span><div>${money(cur)} → ${money(tg)} <span class="small">cuota ${Math.min(camCuota(cur,ds,a),ceil2(tg/cur)).toFixed(2)} · ${FN[camFb(cur,a)]} · ${esc(dt.toLocaleDateString("es-SV",{weekday:"short",day:"numeric"}))}</span></div><span class="small">meta</span></li>`;cur=tg;d++;dt.setDate(dt.getDate()+1)}}}
     else if(!pendingOf(m).length)for(let d=start;d<=ST.settings.maxDias;d++){const tg=targetFor(m,cur);h+=`<li class="fut"><span class="d">${d}</span><div>${money(cur)} → ${money(tg)} <span class="small">cuota ${minCuota(m,cur).toFixed(2)}</span></div><span class="small">meta</span></li>`;cur=tg}
-    h+=`</ul>`}
+    h+=`</ul>`;if(m==="tommy"){const pj=proy50();h+=`<button class="btn full" style="margin-top:12px" data-act="p50">📈 Ver a 50 días · llegarías a ${money(pj.end)}</button>`}}
   const prev=ST.attempts.filter(x=>x.method===m&&x!==a).reverse();
   if(prev.length){h+=`<h2>Intentos anteriores</h2>`;
-    prev.forEach(x=>{const bs=betsOfAttempt(x),lost=bs.find(b=>b.status==="perdida");const peak=Math.max(x.capital,...bs.filter(b=>b.status==="ganada").map(b=>b.target?Math.min(b.ret,b.target):b.ret));const open=!!UI.hist[x.id];
+    prev.forEach(x=>{const bs=betsOfAttempt(x),lost=bs.find(b=>b.status==="perdida"&&!b.bolsillo),bols=bs.reduce((q,b)=>q+(b.bolsillo||0),0);const peak=Math.max(x.capital,...bs.filter(b=>b.status==="ganada").map(b=>b.target?Math.min(b.ret,b.target):b.ret));const open=!!UI.hist[x.id];
       h+=`<div class="card"><div class="met-h"><h3>${x.method==="tommy"?(x.camino?"Ciclo":"Intento")+" "+x.n+(x.camino?"":" · Skipper"):"Intento "+x.n}</h3><span class="pill ${x.status}">${attLabel(x)}</span></div>
-      <p class="small" style="margin:6px 0 0">Del ${esc(fmtDate(x.start))}${x.end?" al "+esc(fmtDate(x.end)):""}. Arrancó con ${money(x.capital)}, llegó a ${money(peak)} en ${bs.filter(b=>b.status==="ganada").length} días ganados.</p>
-      ${open?`<ul class="hist">${bs.map((b,i)=>`<li><span class="num" style="color:${M[m].c}">${i+1}</span><div>${money(b.stake)} → ${money(b.status==="ganada"?(b.target?Math.min(b.ret,b.target):b.ret):b.stake*b.cuota)} <span class="muted">a ${b.cuota.toFixed(2)}</span><div class="det">${esc(b.legs.map(l=>l.text+(l.ok===false?" ✗":"")).join(" · ")||"sin picks")}</div></div><span class="${b.status==="ganada"?"pos":"neg"}">${b.status==="ganada"?"Ganó":b.status==="retirada"?"Retiró "+money(b.ret):"Perdió"}</span></li>`).join("")}</ul>`:
+      <p class="small" style="margin:6px 0 0">Del ${esc(fmtDate(x.start))}${x.end?" al "+esc(fmtDate(x.end)):""}. Arrancó con ${money(x.capital-bols)}${bols?` (+${money(bols)} de tu bolsillo)`:""}, llegó a ${money(peak)} en ${bs.filter(b=>b.status==="ganada").length} días ganados.</p>
+      ${open?`<ul class="hist">${bs.map((b,i)=>`<li><span class="num" style="color:${M[m].c}">${i+1}</span><div>${money(b.stake)} → ${money(b.status==="ganada"?(b.target?Math.min(b.ret,b.target):b.ret):b.stake*b.cuota)} <span class="muted">a ${b.cuota.toFixed(2)}</span><div class="det">${esc(b.legs.map(l=>l.text+(l.ok===false?" ✗":"")).join(" · ")||"sin picks")}</div></div><span class="${b.status==="ganada"?"pos":"neg"}">${b.status==="ganada"?"Ganó":b.status==="retirada"?"Retiró "+money(b.ret):b.bolsillo?"Perdió · repuso "+money(b.bolsillo):"Perdió"}</span></li>`).join("")}</ul>`:
         lost?`<p class="small" style="margin:6px 0 0"><b>Lo tumbó el día ${bs.indexOf(lost)+1}:</b> ${esc(lost.legs.filter(l=>l.ok!==true).map(l=>l.text).join(" · ")||lost.legs.map(l=>l.text).join(" · "))}</p>`:""}
       ${bs.length?`<button class="link" style="margin-top:8px" data-act="toghist" data-id="${x.id}">${open?"Ocultar días":"Ver intento completo ("+bs.length+" días)"}</button>`:`<button class="link" style="margin-top:8px;color:var(--loss)" data-act="delattempt" data-id="${x.id}">Borrar este intento (no tiene apuestas)</button>`}</div>`})}
   return h}
@@ -1115,8 +1167,10 @@ function viewApostar(){
   if(m==="ragnar"&&d.sonadora){h+=`<div id="dyncheck">${dynCheck(d)}</div>`;return h}
   h+=`<label class="f">Picks del parlay (${d.legs.length})</label>`;
   if(d.legs.length)h+=`<ul class="legs" style="margin:0 0 8px">${d.legs.map((l,i)=>`<li><span>${esc(l.text)}<br><span class="muted small">${lname(l)}</span></span><button class="tog" data-act="rmleg" data-i="${i}" aria-label="Quitar">−</button></li>`).join("")}</ul>`;
-  const plD=playingToday(d.date),showT=ST.teams.filter(t=>t.tier==="principal"&&(m==="ragnar"||!plD.length||plD.includes(t.id)));
-  h+=`<p class="small muted" style="margin:4px 0 6px">${m==="ragnar"||!plD.length?"Principales":"Principales que juegan ese día"}</p><div class="chips">${showT.map(t=>`<button class="chip prin ${d.team===t.id?"on":""}" data-act="dteam" data-id="${t.id}">${badge(t.id)}${esc(t.name)}</button>`).join("")}</div>`;
+  const plD=playingToday(d.date),showT=ST.teams.filter(t=>t.tier==="principal"&&(m==="ragnar"||!plD.length||plD.includes(t.id))),auxT=ST.teams.filter(t=>t.tier==="auxiliar");
+  const chipT=(t,cl)=>{const g=gameOn(t.id,d.date),co=g&&colorOf(g);return`<button class="chip ${cl} ${d.team===t.id?"on":""}" data-act="dteam" data-id="${t.id}">${badge(t.id)}${esc(t.name)}${m==="ragnar"&&co?` <span class="small">· ${COLN[co]}</span>`:""}</button>`};
+  h+=`<p class="small muted" style="margin:4px 0 6px">${m==="ragnar"||!plD.length?"Principales":"Principales que juegan ese día"}</p><div class="chips">${showT.map(t=>chipT(t,"prin")).join("")}</div>`;
+  if(auxT.length)h+=`<p class="small muted" style="margin:10px 0 6px">Auxiliares</p><div class="chips">${auxT.map(t=>chipT(t,"")).join("")}</div>`;
   if(d.team){const ps=ST.picks.filter(p=>p.teamId===d.team).map(p=>({p,s:pickStats(p)})).sort((a,b)=>(b.s.u-a.s.u)||((b.s.pct??-1)-(a.s.pct??-1)));
     h+=`<div class="team"><div class="team-h"><h3>${tname(d.team)}</h3><span class="muted small">tocá un pick para ver sus datos</span></div>`+pickGroupsHtml(ps,"pickinfo",false)+
      `<p class="small muted" style="padding:10px 14px;margin:0;border-top:1px solid var(--line)">Los picks nuevos se agregan desde Equipos.</p></div>`}
@@ -1124,11 +1178,28 @@ function viewApostar(){
   if(m!=="ragnar")h+=`<p style="text-align:center;margin:18px 0 0"><button class="link small" style="opacity:.6" data-act="addvar">Auxiliar</button></p>`;
   return h}
 
-function dynPay(d){const m=d.method;const stake=num(d.stake);const c=num(d.cuota);let h="";
+const RSUG={V:"$5",A:"$3",R:"$1–2"};
+function ricoGuia(d){const ts=[...new Set((d.legs||[]).map(l=>l.teamId).filter(Boolean))];if(!ts.length&&d.team)ts.push(d.team);
+  const it=ts.map(t=>{const g=gameOn(t,d.date),co=g&&colorOf(g);return`${esc(shn(t))}: ${co?COLN[co]+" → "+RSUG[co]:"sin color (verde $5 · amarillo $3 · rojo $1–2)"}`});
+  return`<div class="advice" style="margin-top:10px"><p class="small"><b>Guía de Rico</b> (solo guía): verde $5 · amarillo $3 · rojo $1–2.${it.length?"<br>"+it.join("<br>"):""}</p></div>`}
+function dynPay(d){const m=d.method;const stake=num(d.stake);const c=num(d.cuota);let h=m==="ragnar"?ricoGuia(d):"";
   if(m!=="ragnar"&&liveAttempt(m)&&stake>0){const bal=attemptBal(liveAttempt(m)),sob=r2(bal-stake);
     h+=`<div class="facts"><div class="fact"><small>Meta</small><span class="num">${money(targetFor(m,stake,d.date,capOf(d)))}</span></div><div class="fact"><small>Cuota mínima</small><span class="num">${minCuota(m,stake,d.date,capOf(d)).toFixed(2)}</span></div></div>`;
     if(sob>0.004)h+=`<p class="small muted" style="margin:6px 0 0">Sobran ${money(sob)}: pasan al fondo de Rico al guardar.</p>`}
   return h+(stake>0&&c>1?`<p class="small muted" style="margin:6px 0 0">Si gana te paga <b class="num" style="color:var(--ink);font-size:17px">${money(stake*c)}</b></p>`:"")}
+function proy50(){const a=liveAttempt("tommy");let cur=a?attemptBal(a):0;const rows=[];let dt=parseISO(todayISO()),split=0;const s=ST.settings;
+  for(let i=0;i<50;i++){const ds=toISO(dt),desc=s.descanso!=null&&s.descanso!==""&&dt.getDay()===+s.descanso;let c=null,src;
+    if(desc)src="descanso";else if(i<7){const q=cuotaDia(ds);if(q&&q.cap){c=q.cap;src=capTxt(q)}else src="no juega ningún principal"}else{c=1.12;src="cuota fija"}
+    const from=cur;if(c)cur=r2(cur*c);const sp=!split&&cur>=P().k-1e-9;if(sp)split=i+1;
+    rows.push({i:i+1,ds,dt:new Date(dt),c,src,from,to:cur,sp});dt.setDate(dt.getDate()+1)}
+  return{rows,end:cur,split,start:a?attemptBal(a):0}}
+function proy50Html(){const pj=proy50();
+  let h=`<h3>Skipper a 50 días</h3><p class="small muted">Arranca hoy con ${money(pj.start)}. Días 1 al 7: la cuota real de la app según quién juega y el color del rival. Del día 8 al 50: 1.12 fija. Supone que ganás todas. Se recalcula sola cada día con tu saldo.</p>
+  <div class="facts"><div class="fact"><small>Al día 50</small><span class="num">${money(pj.end)}</span></div><div class="fact"><small>Pasa ${money(P().k)}</small><span class="num">${pj.split?"día "+pj.split:"—"}</span></div></div>
+  <p class="small muted" style="margin:8px 0 0">Es el saldo entero, sin restar la división: el día que pasa ${money(P().k)} te toca dividir (${money(P().ca)} a Cabo).</p>
+  <div style="max-height:55vh;overflow:auto;margin-top:8px"><ul class="lad" style="--c:var(--tommy)">`;
+  for(const r of pj.rows)h+=`<li class="fut"${r.sp?' style="background:rgba(255,200,0,.12)"':""}><span class="d">${r.i}</span><div>${r.c?`${money(r.from)} → <b>${money(r.to)}</b>`:money(r.from)} <span class="small">${r.c?"cuota "+r.c.toFixed(2)+" · ":""}${esc(r.src)} · ${esc(r.dt.toLocaleDateString("es-SV",{weekday:"short",day:"numeric",month:"short"}))}</span>${r.sp?`<div class="small"><b>⭐ Pasa ${money(P().k)}: aquí se divide</b></div>`:""}</div><span class="small">${r.i<=7?"real":"1.12"}</span></li>`;
+  return h+`</ul></div><div class="row end" style="margin-top:12px"><button class="btn pri" data-act="closesheet">Listo</button></div>`}
 function dynCheck(d){const c=num(d.cuota);let h="";const w=checks(d);const real=w.filter(x=>!x.e);
   if(real.length)h+=`<div class="checks"><h3>Ojo con tus reglas</h3><ul>${real.map(x=>`<li>${esc(x.t)}</li>`).join("")}</ul></div>`;
   else if(d.legs.length&&c>1)h+=`<p class="ok-note">Cumple tus reglas.</p>`;
@@ -1144,7 +1215,7 @@ function viewPicks(){if(UI.team&&team(UI.team))return viewTeam(UI.team);
   if(false)h+=`<div class="checks"><h3>Sin resultados automáticos</h3><ul><li>La fuente de resultados no respondió. Puedes anotar récords y resultados a mano mientras tanto.</li></ul></div>`;
   for(const tier of["principal","auxiliar"]){const ts=ST.teams.filter(t=>t.tier===tier);if(!ts.length)continue;
     h+=`<p class="tierlbl">${tier==="principal"?"Principales":"Auxiliares"}</p>`;
-    if(tier==="auxiliar")h+=`<p class="small muted" style="margin:0 0 4px">No aparecen al apostar.</p>`;
+    if(tier==="auxiliar")h+=`<p class="small muted" style="margin:0 0 4px">Aparecen al apostar. No cambian la cuota del día.</p>`;
     ts.forEach(t=>{const r=recordOf(t.id);h+=`<button class="trow" data-act="team" data-id="${t.id}">${badge(t.id)}<span class="nm">${esc(t.name)}<div class="muted small" style="font-weight:400">${esc(t.sport)}</div></span><span class="rc">${r?esc(r.txt):""}</span></button>`})}
   return h+`<button class="btn full" style="margin-top:16px" data-act="newteam">+ Agregar equipo</button>`}
 function scoreCard(g){const t=ttype(g.teamId),nm=team(g.teamId)?.name||"",r=gRes(g),fut=/fútbol|futbol|rugby/.test((team(g.teamId)?.sport||"").toLowerCase());
@@ -1218,7 +1289,7 @@ function viewMas(){return`<h1>Más</h1><div class="menu">
   <button data-tab="dinero">Entradas y salidas de dinero <span>${ST.moves.length}</span></button>
   <button data-tab="ajustes">Ajustes <span>tema, cuotas del día, calendario</span></button>
   <button data-tab="drive">Google Drive <span>${DRIVE?"conectado":"sin conectar"}</span></button>
-  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 44 · Cabo con pasos y respaldo</p>`}
+  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 45 · Skipper, Rico y sin candados</p>`}
 function viewDrive(){const bk=ST?back:`<button class="back" data-tab="inicio">‹ Volver</button>`;
   return bk+`<h1>Google Drive</h1><p class="muted">Tus datos se guardan en tu Drive, en la carpeta “Operación Sueldo extra”, con una copia de respaldo por día. Si pierdes el celular, instalas la app en otro y te conectas con estos mismos datos.</p>
   <label class="f">Dirección del script (termina en /exec)</label><input class="in" id="durl" autocomplete="off" value="${esc(DRIVE?.url||"")}" placeholder="https://script.google.com/macros/s/…/exec">
@@ -1251,7 +1322,7 @@ function viewAjustes(){const s=ST.settings,pl=P(),cu=CU(),th=s.theme||"oscuro";
   <label class="row" style="margin-top:14px;flex-wrap:nowrap"><input type="checkbox" data-set="autoGames" ${s.autoGames!==false?"checked":""} style="width:20px;height:20px"> <span>Llenar "Partidos de hoy" solo desde ESPN</span></label>
   <label class="f">Día de pago del sueldo</label><input class="in" type="number" inputmode="numeric" data-set="payDay" value="${s.payDay}">
   <label class="f">Si cae fin de semana, te pagan</label><select class="in" data-set="weekendShift"><option value="antes" ${s.weekendShift==="antes"?"selected":""}>El viernes anterior</option><option value="despues" ${s.weekendShift==="despues"?"selected":""}>El lunes siguiente</option></select>
-  <h2>Plan del camino</h2>
+  <h2>Plan de Skipper</h2>
   <label class="f">Skipper llega hasta</label><input class="in" type="text" inputmode="decimal" data-set="plan.s" value="${pl.s}">
   <label class="f">Kowalski llega hasta</label><input class="in" type="text" inputmode="decimal" data-set="plan.k" value="${pl.k}">
   <label class="f">Lo que pasa a Cabo al dividir</label><input class="in" type="text" inputmode="decimal" data-set="plan.ca" value="${pl.ca}">
@@ -1512,15 +1583,15 @@ const A={
   plset(e){const i=document.getElementById("plin");if(!i)return;i.value=e.dataset.v;const p=pick(i.dataset.pid);if(p)document.getElementById("pist").innerHTML=pickStatsHtml(p,i.value)},
   dividir(){const a=liveAttempt("tommy");if(!a||camEstado(a)!=="dividir"||pendingOf("tommy").length)return;const pl=P(),bal=attemptBal(a),rest=r2(bal-pl.ca),cb=liveAttempt("cabo");
     if(pendingOf("cabo").length){toast("Primero resuelve la apuesta de Cabo");return}
-    formSheet("Dividir",`<p class="small muted">${cb?`Cabo se retira con ${money(attemptBal(cb))}. `:""}${money(pl.ca)} pasan a un Cabo nuevo y ${money(rest)} vuelven a empezar el camino.</p><label class="f">Meta del Cabo nuevo</label><input class="in" name="a" type="text" inputmode="decimal" autocomplete="off" value="${cb&&cb.meta||""}" placeholder="Ej: 550">`,"Dividir",v=>{
+    formSheet("Dividir",`<p class="small muted">${cb?`Cabo se retira con ${money(attemptBal(cb))}. `:""}${money(pl.ca)} pasan a un Cabo nuevo y ${money(rest)} vuelven a empezar en Skipper.</p><label class="f">Meta del Cabo nuevo</label><input class="in" name="a" type="text" inputmode="decimal" autocomplete="off" value="${cb&&cb.meta||""}" placeholder="Ej: 550">`,"Dividir",v=>{
       const mt=r2(num(v.a));if(!(mt>pl.ca)){toast(`La meta tiene que ser más de ${money(pl.ca)}`);return false}const d=todayISO();
-      if(cb){const cbal=attemptBal(cb);ST.moves.push({id:uid(),date:d,type:"salida",method:"cabo",from:cb.id,amount:cbal,note:`Retiro de Cabo ${cb.n} (el camino llegó a ${money(pl.k)})`});cb.status="cerrado";cb.how="cobrado";cb.end=d}
+      if(cb){const cbal=attemptBal(cb);ST.moves.push({id:uid(),date:d,type:"salida",method:"cabo",from:cb.id,amount:cbal,note:`Retiro de Cabo ${cb.n} (Skipper llegó a ${money(pl.k)})`});cb.status="cerrado";cb.how="cobrado";cb.end=d}
       ST.moves.push({id:uid(),date:d,type:"traspaso",method:"ragnar",from:a.id,amount:bal,note:`División del ciclo ${a.n}`});a.status="cerrado";a.how="dividido";a.end=d;
       const nc=ST.attempts.filter(x=>x.method==="cabo").length+1,cid="cabo"+uid();ST.attempts.push({id:cid,method:"cabo",n:nc,start:d,capital:pl.ca,status:"vivo",end:null,meta:mt,fuente:"saldo"});
       ST.moves.push({id:uid(),date:d,type:"uso",method:"ragnar",to:cid,amount:pl.ca,note:`Cabo ${nc} arranca`});
       const nt=ST.attempts.filter(x=>x.method==="tommy").length+1,tid="tommy"+uid();ST.attempts.push({id:tid,method:"tommy",n:nt,start:d,capital:rest,status:"vivo",end:null,camino:true,fuente:"saldo"});
       ST.moves.push({id:uid(),date:d,type:"uso",method:"ragnar",to:tid,amount:rest,note:`Ciclo ${nt} arranca con ${money(rest)}`});
-      commit();toast(`Cabo con ${money(pl.ca)} · camino con ${money(rest)}`)})},
+      commit();toast(`Cabo con ${money(pl.ca)} · Skipper con ${money(rest)}`)})},
   cabometa(){const a=liveAttempt("cabo");if(!a)return;const bal=attemptBal(a);
     formSheet("Meta de Cabo",`<label class="f">Meta (Cabo tiene ${money(bal)})</label><input class="in" name="a" type="text" inputmode="decimal" autocomplete="off" value="${a.meta||""}">`,"Guardar",v=>{
       const mt=r2(num(v.a));if(!(mt>0)){toast("Escribe la meta");return false}if(a.meta&&mt>a.meta&&betsOfAttempt(a).length){toast("Regla 18: la meta de Cabo no se sube a medio camino");return false}a.meta=mt;commit();toast(`Meta: ${money(mt)}`)})},
@@ -1547,7 +1618,7 @@ const A={
     if(b.attemptId){const a=ST.attempts.find(x=>x.id===b.attemptId);if(v==="perdida"){a.status="caido";a.end=b.date}
       if(v==="ganada"&&b.target){const msg=roundToTarget(a,b);if(msg){delete UI.resolve[b.id];commit();toast(msg);return}}}
     b.adj=true;delete UI.resolve[b.id];commit();toast(v==="ganada"?"Ganada":"Perdida registrada")},
-  cashout(e){const b=ST.bets.find(x=>x.id===e.dataset.id);if(!b)return;const a=b.attemptId&&ST.attempts.find(x=>x.id===b.attemptId),nm=a?(b.method==="cabo"?"Cabo":"El Camino"):"";
+  cashout(e){const b=ST.bets.find(x=>x.id===e.dataset.id);if(!b)return;const a=b.attemptId&&ST.attempts.find(x=>x.id===b.attemptId),nm=a?(b.method==="cabo"?"Cabo":"Skipper"):"";
     formSheet("Retiraste la apuesta",`<p class="small muted">Apostaste ${money(b.stake)}. Escribe lo que Bet365 te devolvió al retirarla.</p>
       <label class="f">Lo que retiraste</label><input class="in" name="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="35.00">
       ${a?`<label class="f">¿Qué pasa con ${nm.toLowerCase()}?</label><select class="in" name="dest"><option value="sigue">${nm} sigue con lo que retiraste</option><option value="rico">${nm} cae y lo retirado pasa a Rico</option></select>`:""}
@@ -1570,6 +1641,7 @@ const A={
   rmleg(e){UI.draft.legs.splice(+e.dataset.i,1);render()},
   addcustom(){const d=UI.draft,t=d.custom.trim();if(!t||!d.team)return;
     const p={id:"p"+uid(),teamId:d.team,text:t,player:false,baseUsed:0,baseHit:0};ST.picks.push(p);d.legs.push({pickId:p.id,text:t,teamId:d.team,ok:null});d.custom="";commit();toast("Pick agregado a tu lista")},
+  p50(){sheet(proy50Html())},
   savebet(){const d=UI.draft,m=d.method;let stake,attemptId=null,target;
     if(m==="tommy"||m==="walter"||m==="cabo"){const a=liveAttempt(m),bal=attemptBal(a);stake=num(d.stake);attemptId=a.id;target=targetFor(m,stake,d.date,capOf(d));
       const sob=r2(bal-stake);var bid="b"+uid();if(sob>0.004)ST.moves.push({id:uid(),date:d.date||todayISO(),type:"traspaso",method:"ragnar",from:a.id,betId:bid,amount:sob,note:`Sobrante de ${M[m].name.split(" ")[0]}`})}else{stake=num(d.stake);target=r2(stake*num(d.cuota))}
