@@ -638,7 +638,7 @@ function syncGames(){if(!SP||!ST||ST.settings.autoGames===false)return false;ST.
         if(up){attachGame(g);ch=true}}}}
   return ch}
 function evalLeg(text,gf,ga){const t=(text||"").toLowerCase();if(gf==null||ga==null)return null;
-  if(/hits?\b|remate|tiros?\b|falta|minuto|primer|tiempo|cuarto|periodo|per[ií]odo|tarjeta|c[oó]rner|curry|yaxe|podz|ohtani|santos|verstappen|rebote|asistencia|triple/.test(t))return null;
+  if(/hits?\b|remate|tiros?\b|falta|minuto|primer|tiempo|cuarto|periodo|per[ií]odo|tarjeta|c[oó]rner|curry|yaxe|podz|ohtani|gui santos|verstappen|rebote|asistencia|triple|combinad|yardas/.test(t))return null;
   const m=/(m[aá]s|menos) de (\d+(?:\.\d+)?)/.exec(t);
   if(m){const n=+m[2],mas=m[1]!=="menos";const v=/en el partido|puntuaci[oó]n|^m[aá]s de [\d.]+ puntos\.?$|^menos de [\d.]+ puntos\.?$/.test(t)?gf+ga:/del rival|en contra/.test(t)?ga:gf;return mas?v>n:v<n}
   const h=/h[aá]ndicap \+?(-?\d+(?:\.\d+)?)/.exec(t);if(h)return gf+(+h[1])>ga;
@@ -721,12 +721,16 @@ function tablaCard(id){const k=tkey(id),lcs=TL[k];
 /* ---------- picks agrupados ---------- */
 const PGRP=[["res","Resultado"],["ata","Goles o puntos de tu equipo"],["def","Del rival"],["total","Total del partido"],["hcp","Hándicap"],["jug","Jugadores"],["rem","Remates"],["fal","Faltas"],["otro","Otros"]];
 function guessTipo(text,player){const t=(text||"").toLowerCase();
-  if(player||/curry|yaxe|podz|ohtani|santos|verstappen|rebote|asistencia/.test(t))return"jug";
+  if(player||/curry|yaxe|podz|ohtani|gui santos|verstappen|rebote|asistencia|yardas|triples/.test(t))return"jug";
   if(/h[aá]ndicap/.test(t))return"hcp";if(/remate|tiros?\b/.test(t))return"rem";if(/falta/.test(t))return"fal";if(/victoria|gana/.test(t))return"res";
   if(/en el partido|puntuaci[oó]n final|^m[aá]s de [\d_.]+ puntos\.?$/.test(t))return"total";
   if(/del rival/.test(t))return"def";if(/(goles?|puntos|carreras|hits)/.test(t))return"ata";return"otro"}
 const ptipo=p=>p.tipo||guessTipo(p.text,p.player);
 const isTpl=p=>/__/.test(p.text||"");
+const pname=p=>p.name||p.text||"";
+const isAsk=p=>!!(p&&(p.jug||p.mm||p.op));
+function subStats(p,key){const o={};for(const b of ST.bets){if(!settled(b))continue;for(const l of b.legs)if(l.pickId===p.id&&!l.imp&&l[key]!=null&&!(b.status==="retirada"&&l.ok==null)){const k=key==="op"?p.op[l.op]:l[key],x=o[k]||(o[k]={u:0,h:0});x.u++;if(l.ok===true)x.h++}}return o}
+function askTag(p){return p.jug?`<span class="tag">elegís jugador</span>`:p.mm?`<span class="tag">más o menos</span>`:p.op?`<span class="tag">elegís cuál</span>`:""}
 function lineStats(p,ln){let u=0,h=0;const b=p.baseLines&&p.baseLines[ln];if(b){u+=b.u||0;h+=b.h||0}
   for(const bt of ST.bets){if(!settled(bt))continue;for(const l of bt.legs)if(l.pickId===p.id&&String(l.linea)===String(ln)&&!l.imp&&!(bt.status==="retirada"&&l.ok==null)){u++;if(l.ok===true)h++}}return{u,h}}
 function seasonRate(p,ln){const k=tkey(p.teamId),T=SP&&SP.teams&&SP.teams[k];if(!T)return null;const txt=(p.text||"").replace("__",ln);let n=0,y=0;
@@ -751,8 +755,36 @@ function pickStatsHtml(p,ln){const d=UI.draft,g=d&&gameOn(p.teamId,d.date),ri=g&
 function defLines(p){const t=(p.text||"").toLowerCase();if(/puntos/.test(t)&&ttype(p.teamId)==="team"&&/warriors|chiefs|nba|nfl/.test((team(p.teamId)?.sport||"")+tkey(p.teamId)))return tkey(p.teamId)==="chiefs"?[13.5,16.5,20.5,23.5]:[100.5,105.5,110.5,115.5];
   if(/remates? al arco|a puerta/.test(t))return[2.5,3.5,4.5,5.5];if(/remate|tiros?\b/.test(t))return[8.5,10.5,12.5,14.5];if(/falta/.test(t))return[18.5,20.5,22.5,24.5];
   if(/carreras/.test(t))return[0.5,1.5,2.5,3.5];if(/hits/.test(t))return[2.5,4.5,6.5];if(/h[aá]ndicap/.test(t))return[1.5,2.5,3.5,4.5];return[0.5,1.5,2.5,3.5]}
+function psBase(p,S){let b=p.op?p.op[S.op||0]:p.text;if(p.mm)b=S.mm+" de "+b;return b}
+function psText(p,S,ln){let t=psBase(p,S);if(p.jug)t=t.replace("{J}",S.j||"…");return /__/.test(t)?t.replace("__",ln):t}
+function psLines(p,S){const b=psBase(p,S);if(!/__/.test(b))return[];const own=new Set();for(const bt of ST.bets)for(const l of bt.legs)if(l.pickId===p.id&&l.linea!=null&&(!p.op||l.op===S.op))own.add(l.linea);
+  return[...new Set([...(p.op?[]:(p.lineas||[])),...own,...(p.op||p.jug?[]:defLines({teamId:p.teamId,text:b}))])].sort((a,b)=>a-b)}
+function psStats(p,S,ln){const b=psBase(p,S),tpl=/__/.test(b);let u=0,h=0;
+  for(const bt of ST.bets){if(!settled(bt))continue;for(const l of bt.legs){if(l.pickId!==p.id||l.imp||(bt.status==="retirada"&&l.ok==null))continue;
+    if(p.jug&&S.j&&l.jug!==S.j)continue;if(p.mm&&l.mm!==S.mm)continue;if(p.op&&l.op!==S.op)continue;if(tpl&&String(l.linea)!==String(ln))continue;u++;if(l.ok===true)h++}}
+  const lbl=[p.jug&&S.j,p.mm&&S.mm,tpl&&ln].filter(Boolean).join(" · ");
+  let x=`<div><span>Tu acierto${lbl?" ("+esc(lbl)+")":""}</span><b>${u?`${h}/${u}`:"sin datos"}</b></div>`;
+  const fake={...p,text:b.replace("{J}",S.j||"")};delete fake.jug;delete fake.mm;delete fake.op;
+  return pickStatsHtml(fake,ln).replace(/<div><span>Tu acierto[\s\S]*?<\/div>/,()=>x)}
+function psKeep(){const i=document.getElementById("plin");if(i&&UI.ps)UI.ps.ln=i.value}
+function openPS(){const S=UI.ps,p=pick(S.pid);if(!p)return;const b=psBase(p,S),tpl=/__/.test(b),ls=psLines(p,S);if(tpl&&(S.ln==null||S.ln===""))S.ln=String(ls[0]??"");
+  let h=`<h3>${esc(shn(p.teamId))} · ${esc(pname(p))}</h3>`;
+  if(p.op)h+=`<label class="f">¿Cuál?</label><div class="lines">${p.op.map((o,i)=>`<button class="chip ${S.op===i?"on":""}" data-act="psop" data-v="${i}">${esc(o.replace("__","…"))}</button>`).join("")}</div>`;
+  if(p.mm)h+=`<label class="f">¿Más o menos?</label><div class="lines">${["Más","Menos"].map(x=>`<button class="chip ${S.mm===x?"on":""}" data-act="psmm" data-v="${x}">${x}</button>`).join("")}</div>`;
+  if(p.jug)h+=`<label class="f">¿Qué jugador?</label><div class="lines">${p.jug.map(x=>`<button class="chip ${S.j===x?"on":""}" data-act="psj" data-v="${esc(x)}">${esc(x)}</button>`).join("")}<button class="chip ${S.j==null?"on":""}" data-act="psj" data-v="">+ Otro</button></div>${S.j==null?`<input class="in" id="pjo" autocomplete="off" placeholder="Nombre del jugador" style="margin-top:8px">`:""}`;
+  if(tpl)h+=`<label class="f" for="plin">¿Cuántos?</label><div class="lines">${ls.map(x=>`<button class="chip ${String(x)===String(S.ln)?"on":""}" data-act="plset" data-v="${x}">${x}</button>`).join("")}</div><input class="in" id="plin" type="text" inputmode="decimal" autocomplete="off" value="${esc(S.ln)}" data-pid="${p.id}" style="margin-top:8px">`;
+  h+=`<p class="small muted" style="margin:10px 0 0">Va a quedar: <b>${esc(psText(p,S,S.ln||"…"))}</b></p><div id="pist">${psStats(p,S,S.ln)}</div><div class="row end" style="margin-top:16px"><button class="btn ghost" data-act="closesheet">Cancelar</button><button class="btn pri" id="okbtn">Elegir</button></div>`;
+  sheet(h);document.getElementById("okbtn").onclick=psOk}
+function psOk(){const S=UI.ps,p=pick(S.pid);if(!p)return;const b=psBase(p,S),tpl=/__/.test(b);let j=S.j;
+  if(p.jug&&j==null){j=((document.getElementById("pjo")||{}).value||"").trim();if(!j){toast("Escribí el jugador");return}const ex=p.jug.find(x=>x.toLowerCase()===j.toLowerCase());if(ex)j=ex;else p.jug.push(j)}
+  let lv;if(tpl){const v=num((document.getElementById("plin")||{}).value);if(!(v>=0)){toast("Escribí el número");return}lv=v}
+  const txt=psText(p,{...S,j},lv);
+  UI.draft.legs.push({pickId:p.id,text:txt,teamId:p.teamId,...(tpl?{linea:lv}:{}),...(p.jug?{jug:j}:{}),...(p.mm?{mm:S.mm}:{}),...(p.op?{op:S.op}:{}),ok:null});
+  if(tpl&&!p.op){p.lineas=p.lineas||[];if(!p.lineas.includes(lv)){p.lineas.push(lv);p.lineas.sort((a,b)=>a-b)}}
+  UI.ps=null;closeSheet();render()}
 function pickGroupsHtml(ps,act,teamView){let h="";for(const[k,lbl]of PGRP){const xs=ps.filter(x=>ptipo(x.p)===k);if(!xs.length)continue;h+=`<p class="grp">${lbl}</p>`;
-  h+=xs.map(({p,s})=>{const used=!teamView&&UI.draft&&UI.draft.legs.some(l=>l.pickId===p.id&&!isTpl(p));return`<button class="pk" data-act="${act}" data-id="${p.id}" ${used?"disabled":""}><span class="tx">${used?"✓ ":""}${esc(p.text)}${p.player?`<span class="tag">jugador</span>`:""}${isTpl(p)?`<span class="tag">con número</span>`:""}${teamView&&s.u?`<div class="bar"><i style="width:${s.pct}%"></i></div>`:""}</span><span class="rec ${teamView?"num":"small muted"}">${s.u?s.h+"/"+s.u:teamView?"—":"nuevo"}</span></button>`}).join("")}return h}
+  h+=xs.map(({p,s})=>{const used=!teamView&&UI.draft&&UI.draft.legs.some(l=>l.pickId===p.id&&!isTpl(p)&&!isAsk(p));const sk=p.jug?"jug":p.mm?"mm":p.op?"op":null,ss=teamView&&sk?Object.entries(subStats(p,sk)):[];
+    return`<button class="pk" data-act="${act}" data-id="${p.id}" ${used?"disabled":""}><span class="tx">${used?"✓ ":""}${esc(isAsk(p)?pname(p):p.text)}${isAsk(p)?askTag(p):`${p.player?`<span class="tag">jugador</span>`:""}${isTpl(p)?`<span class="tag">con número</span>`:""}`}${teamView&&s.u?`<div class="bar"><i style="width:${s.pct}%"></i></div>`:""}${ss.length?`<div class="small muted" style="margin-top:4px">${ss.map(([k,x])=>esc(k.replace("__","…"))+" "+x.h+"/"+x.u).join(" · ")}</div>`:""}</span><span class="rec ${teamView?"num":"small muted"}">${s.u?s.h+"/"+s.u:teamView?"—":"nuevo"}</span></button>`}).join("")}return h}
 
 /* ---------- reglas automáticas ---------- */
 function auxOf(legs){const ts=[...new Set(legs.map(l=>l.teamId).filter(t=>t&&team(t)?.tier==="auxiliar"))];return ts.length+new Set(legs.filter(l=>l.vname).map(l=>l.vname.toLowerCase())).size}
@@ -785,7 +817,7 @@ function checks(d){
       if(d.method==="cabo"&&!ob.length)w.push({e:1,lk:1,t:"🔒 Regla 24: primero va la apuesta de Skipper ese día."});}
     if(ST.bets.some(b=>b.method===d.method&&b.status==="perdida"&&b.date===d.date))w.push({e:1,lk:1,t:"🔒 Regla 19: hoy ya perdiste una apuesta. Ese día ya no se apuesta."});
     const pl=playingToday(d.date),npl=pl.length;
-    if(!npl)w.push({e:1,lk:1,t:"🔒 Regla 12: ese día no juega ningún principal ni corre Red Bull. No se apuesta."});
+    if(!npl)w.push({e:1,lk:1,t:"🔒 Regla 12: ese día no juega ningún principal. No se apuesta."});
     else{if(legs.length&&!prin.length)w.push({e:1,lk:1,t:"🔒 La apuesta no lleva ningún principal."});
       const fuera=prin.filter(t=>!pl.includes(t));if(fuera.length)w.push({e:1,lk:1,t:`🔒 ${fuera.map(shn).join(", ")} no juega ese día.`});
       const q=cuotaDia(d.date,prin.length?prin:null,d.qualy);
@@ -959,6 +991,39 @@ function migFix45(){const s=ST.settings;if(s.fix45)return false;s.fix45=true;s.r
   ST.moves.push({id:uid(),date:"2026-12-23",type:"entrada",method:"tommy",amount:75.85,note:`Inicio ciclo ${n}`});
   ST.moves.push({id:uid(),date:"2026-12-23",type:"entrada",method:"ragnar",amount:25,note:"Bolsa de Rico"});
   return true}
+function migPicks47(){const s=ST.settings;if(s.picks47)return false;s.picks47=true;
+  const tid=k=>(ST.teams.find(t=>tkey(t.id)===k)||{}).id;
+  const merge=(list,props,legFn)=>{if(!list.length)return null;const keep=list[0],ids=new Set(list.map(p=>p.id)),old={};list.forEach(p=>old[p.id]={...p});
+    for(const b of ST.bets)for(const l of b.legs||[])if(ids.has(l.pickId)){legFn&&legFn(l,old[l.pickId]);l.pickId=keep.id}
+    keep.baseUsed=list.reduce((a,p)=>a+(p.baseUsed||0),0);keep.baseHit=list.reduce((a,p)=>a+(p.baseHit||0),0);
+    keep.lineas=[...new Set(list.flatMap(p=>p.lineas||[]))].sort((a,b)=>a-b);
+    const bl={};list.forEach(p=>{for(const[k,x]of Object.entries(p.baseLines||{})){const o=bl[k]||(bl[k]={u:0,h:0});o.u+=x.u||0;o.h+=x.h||0}});if(Object.keys(bl).length)keep.baseLines=bl;else delete keep.baseLines;
+    Object.assign(keep,props);ST.picks=ST.picks.filter(p=>p===keep||!ids.has(p.id));return keep};
+  const who=t=>{const m=/ de ([^_]+)$/.exec(t||"");return m?m[1].trim():""};
+  const fam=(k,re,props)=>{const t=tid(k);if(!t)return;const list=ST.picks.filter(p=>p.teamId===t&&re.test(p.text||""));if(!list.length)return;
+    const jug=[...new Set(list.map(p=>who(p.text)).filter(Boolean))];merge(list,{...props,tipo:"jug",jug},(l,o)=>{if(!l.jug)l.jug=who(o.text)||undefined})};
+  fam("warriors",/puntos combinados de /i,{name:"Puntos combinados",text:"__ puntos combinados de {J}",player:false});
+  fam("warriors",/^(__|[\d\/.]+) puntos de (?!warriors)/i,{name:"Puntos",text:"__ puntos de {J}",player:true});
+  fam("warriors",/rebotes de /i,{name:"Rebotes",text:"__ rebotes de {J}",player:true});
+  fam("warriors",/triples de /i,{name:"Triples",text:"__ triples de {J}",player:true});
+  fam("chiefs",/yardas por pase de /i,{name:"Yardas por pase",text:"Más de __ yardas por pase de {J}",player:true});
+  fam("chiefs",/yardas por carrera de /i,{name:"Yardas por carrera",text:"Más o igual de __ yardas por carrera de {J}",player:true});
+  {const t=tid("redbull"),vs=t?ST.picks.filter(p=>p.teamId===t&&/verstappen/i.test(p.text||"")):[];
+    if(vs.length){const op=vs.map(p=>p.text);merge(vs,{name:"Verstappen",text:"Verstappen",tipo:"jug",player:true,op},(l,o)=>{l.op=op.indexOf(o.text)})}}
+  /* Más / Menos en un solo pick */
+  for(const t of ST.teams){const gr={};
+    for(const p of ST.picks){if(p.teamId!==t.id||p.mm||p.jug||p.op)continue;const m=/^(m[aá]s|menos) de __ (.+)$/i.exec(p.text||"");if(!m)continue;
+      let rest=m[2].trim();if(!/en el partido|puntuaci/i.test(rest)&&!(tkey(t.id)==="chiefs"&&/^puntos$/i.test(rest)))continue;
+      rest=rest.replace(/^gol en el partido$/i,"goles en el partido").replace(/^puntos$/i,"puntos en el partido");(gr[rest.toLowerCase()]=gr[rest.toLowerCase()]||{rest,list:[]}).list.push(p)}
+    for(const {rest,list}of Object.values(gr))merge(list,{name:rest.charAt(0).toUpperCase()+rest.slice(1),text:"__ "+rest,mm:true,tipo:/falta/i.test(rest)?"fal":/remate/i.test(rest)?"rem":"total"},(l,o)=>{l.mm=/^menos/i.test(o.text)?"Menos":"Más"})}
+  /* grupos corregidos */
+  for(const p of ST.picks){const t=p.text||"";if(p.jug||p.op)continue;
+    if(/^h[aá]ndicap/i.test(t))p.tipo="hcp";else if(/remates?/i.test(t))p.tipo="rem";else if(/faltas?/i.test(t))p.tipo="fal";
+    else if(/clasifica|levantar[aá] el trofeo|campe[oó]n/i.test(t))p.tipo="res";else if(/del rival/i.test(t))p.tipo="def";
+    if(!/__/.test(t))p.lineas=[]}
+  return true}
+function migRules46(){const s=ST.settings;if(s.rules46)return false;s.rules46=true;
+  for(const r of ST.rules||[])if(r&&typeof r.text==="string")r.text=r.text.replace("Si no juega ningún principal ni corre Red Bull, ese día no se apuesta.","Si no juega ningún principal, ese día no se apuesta.");return true}
 function migTeams45(){const s=ST.settings;if(s.teams45)return false;s.teams45=true;
   const tier={barca:"principal",warriors:"principal",dodgers:"principal",oilers:"principal",chiefs:"principal",argentina:"principal",redbull:"principal",
     boca:"auxiliar",miami:"auxiliar",santos:"auxiliar",cruzazul:"auxiliar",fas:"auxiliar",palmeiras:"fuera",como:"fuera",nacional:"fuera"};
@@ -986,7 +1051,7 @@ function migTeams42(){const s=ST.settings;if(s.teams42)return false;s.teams42=tr
   P("Más de __ goles de Nacional","ata");P("Más de __ goles en el partido","total");P("Menos de __ goles en el partido","total");
   P("Más de __ remates de Nacional","rem");P("Más de __ remates al arco de Nacional","rem");P("Más de __ faltas en el partido","fal");P("Handicap +__ de Nacional","hcp");
   return true}
-function migrate(){if(!ST)return false;let r=migRules();if(migTeams45())r=true;if(migPicks45())r=true;if(migFix45())r=true;if(migTeams42())r=true;if(migTeams41())r=true;if(migFix40())r=true;if(migQatar39())r=true;if(migTeams37())r=true;if(migHcp36())r=true;if(migPW35())r=true;if(migRules9())r=true;if(migPicks33())r=true;if(migRules8())r=true;if(migPicks32())r=true;if(migPlan5())r=true;if(migRules6())r=true;if(migRules7())r=true;if(!ST.settings.undoAnadir){const n0=ST.moves.length;ST.moves=ST.moves.filter(mv=>!/^Añadido al intento|^Saldo de Bet365 que no estaba en la app/.test(mv.note||""));ST.settings.undoAnadir=true;r=true}if(!ST.settings.rules4){const x=ST.rules.find(q=>/En Cabo s[ií] se permiten/.test(q.text));if(x)x.text="En Rico sí se permiten estadísticas de jugadores. En Skipper, Kowalski y Cabo no (salvo de los Warriors).";ST.settings.rules4=true;r=true}return migrate0()||r}
+function migrate(){if(!ST)return false;let r=migRules();if(migRules46())r=true;if(migTeams45())r=true;if(migPicks45())r=true;if(migFix45())r=true;if(migPicks47())r=true;if(migTeams42())r=true;if(migTeams41())r=true;if(migFix40())r=true;if(migQatar39())r=true;if(migTeams37())r=true;if(migHcp36())r=true;if(migPW35())r=true;if(migRules9())r=true;if(migPicks33())r=true;if(migRules8())r=true;if(migPicks32())r=true;if(migPlan5())r=true;if(migRules6())r=true;if(migRules7())r=true;if(!ST.settings.undoAnadir){const n0=ST.moves.length;ST.moves=ST.moves.filter(mv=>!/^Añadido al intento|^Saldo de Bet365 que no estaba en la app/.test(mv.note||""));ST.settings.undoAnadir=true;r=true}if(!ST.settings.rules4){const x=ST.rules.find(q=>/En Cabo s[ií] se permiten/.test(q.text));if(x)x.text="En Rico sí se permiten estadísticas de jugadores. En Skipper, Kowalski y Cabo no (salvo de los Warriors).";ST.settings.rules4=true;r=true}return migrate0()||r}
 function migrate0(){
   if(ST.settings.seedTeams2&&!ST.settings.seedTeams3){const nk=NEW_TEAMS.map(x=>x[0]);
     for(const t of ST.teams){const k=tkey(t.id);if(!nk.includes(k))continue;t.tier="principal";
@@ -1167,10 +1232,11 @@ function viewApostar(){
   if(m==="ragnar"&&d.sonadora){h+=`<div id="dyncheck">${dynCheck(d)}</div>`;return h}
   h+=`<label class="f">Picks del parlay (${d.legs.length})</label>`;
   if(d.legs.length)h+=`<ul class="legs" style="margin:0 0 8px">${d.legs.map((l,i)=>`<li><span>${esc(l.text)}<br><span class="muted small">${lname(l)}</span></span><button class="tog" data-act="rmleg" data-i="${i}" aria-label="Quitar">−</button></li>`).join("")}</ul>`;
-  const plD=playingToday(d.date),showT=ST.teams.filter(t=>t.tier==="principal"&&(m==="ragnar"||!plD.length||plD.includes(t.id))),auxT=ST.teams.filter(t=>t.tier==="auxiliar");
+  const plD=[...new Set((ST.games||[]).filter(g=>g.date===d.date&&!g.arch).map(g=>g.teamId))],showT=ST.teams.filter(t=>t.tier==="principal"&&plD.includes(t.id)),auxT=ST.teams.filter(t=>t.tier==="auxiliar"&&plD.includes(t.id));
   const chipT=(t,cl)=>{const g=gameOn(t.id,d.date),co=g&&colorOf(g);return`<button class="chip ${cl} ${d.team===t.id?"on":""}" data-act="dteam" data-id="${t.id}">${badge(t.id)}${esc(t.name)}${m==="ragnar"&&co?` <span class="small">· ${COLN[co]}</span>`:""}</button>`};
-  h+=`<p class="small muted" style="margin:4px 0 6px">${m==="ragnar"||!plD.length?"Principales":"Principales que juegan ese día"}</p><div class="chips">${showT.map(t=>chipT(t,"prin")).join("")}</div>`;
-  if(auxT.length)h+=`<p class="small muted" style="margin:10px 0 6px">Auxiliares</p><div class="chips">${auxT.map(t=>chipT(t,"")).join("")}</div>`;
+  if(!showT.length&&!auxT.length)h+=`<p class="small muted" style="margin:4px 0 6px">Ese día no juega ninguno de tus equipos.</p>`;
+  if(showT.length)h+=`<p class="small muted" style="margin:4px 0 6px">Principales que juegan ese día</p><div class="chips">${showT.map(t=>chipT(t,"prin")).join("")}</div>`;
+  if(auxT.length)h+=`<p class="small muted" style="margin:10px 0 6px">Auxiliares que juegan ese día</p><div class="chips">${auxT.map(t=>chipT(t,"")).join("")}</div>`;
   if(d.team){const ps=ST.picks.filter(p=>p.teamId===d.team).map(p=>({p,s:pickStats(p)})).sort((a,b)=>(b.s.u-a.s.u)||((b.s.pct??-1)-(a.s.pct??-1)));
     h+=`<div class="team"><div class="team-h"><h3>${tname(d.team)}</h3><span class="muted small">tocá un pick para ver sus datos</span></div>`+pickGroupsHtml(ps,"pickinfo",false)+
      `<p class="small muted" style="padding:10px 14px;margin:0;border-top:1px solid var(--line)">Los picks nuevos se agregan desde Equipos.</p></div>`}
@@ -1275,9 +1341,9 @@ function viewStats(){
   const all=ST.picks.map(p=>({p,s:pickStats(p)})).filter(x=>x.s.u);
   const fails=all.filter(x=>x.s.f).sort((a,b)=>b.s.f-a.s.f).slice(0,6);
   h+=`<h2>Los que te han fallado</h2>`;
-  h+=fails.length?`<div class="card"><table class="t">${fails.map(({p,s})=>`<tr><td>${esc(p.text)}<div class="muted small">${tname(p.teamId)}</div></td><td class="r neg num">${s.f} ${s.f===1?"vez":"veces"}</td></tr>`).join("")}</table></div>`:`<p class="muted">Ningún pick registrado te ha fallado todavía.</p>`;
+  h+=fails.length?`<div class="card"><table class="t">${fails.map(({p,s})=>`<tr><td>${esc(pname(p))}<div class="muted small">${tname(p.teamId)}</div></td><td class="r neg num">${s.f} ${s.f===1?"vez":"veces"}</td></tr>`).join("")}</table></div>`:`<p class="muted">Ningún pick registrado te ha fallado todavía.</p>`;
   const top=all.sort((a,b)=>b.s.u-a.s.u).slice(0,10);
-  h+=`<h2>Los que más usas</h2><div class="card"><table class="t">${top.map(({p,s})=>`<tr><td>${esc(p.text)}<div class="muted small">${tname(p.teamId)}</div></td><td class="r num">${s.h}/${s.u}</td><td class="r num">${s.pct}%</td></tr>`).join("")}</table></div>`;
+  h+=`<h2>Los que más usas</h2><div class="card"><table class="t">${top.map(({p,s})=>`<tr><td>${esc(pname(p))}<div class="muted small">${tname(p.teamId)}</div></td><td class="r num">${s.h}/${s.u}</td><td class="r num">${s.pct}%</td></tr>`).join("")}</table></div>`;
   const unk=ST.bets.filter(b=>b.status==="perdida"&&b.legs.length&&!b.legs.some(l=>l.ok===false)).length;
   if(unk)h+=`<p class="small muted">Hay ${unk} ${unk===1?"apuesta perdida":"apuestas perdidas"} del Excel sin saber qué pick falló. De aquí en adelante, marca ✓ o ✗ en cada pick y esta lista se vuelve exacta.</p>`;
   return h}
@@ -1289,7 +1355,7 @@ function viewMas(){return`<h1>Más</h1><div class="menu">
   <button data-tab="dinero">Entradas y salidas de dinero <span>${ST.moves.length}</span></button>
   <button data-tab="ajustes">Ajustes <span>tema, cuotas del día, calendario</span></button>
   <button data-tab="drive">Google Drive <span>${DRIVE?"conectado":"sin conectar"}</span></button>
-  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 45 · Skipper, Rico y sin candados</p>`}
+  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 47 · Picks ordenados</p>`}
 function viewDrive(){const bk=ST?back:`<button class="back" data-tab="inicio">‹ Volver</button>`;
   return bk+`<h1>Google Drive</h1><p class="muted">Tus datos se guardan en tu Drive, en la carpeta “Operación Sueldo extra”, con una copia de respaldo por día. Si pierdes el celular, instalas la app en otro y te conectas con estos mismos datos.</p>
   <label class="f">Dirección del script (termina en /exec)</label><input class="in" id="durl" autocomplete="off" value="${esc(DRIVE?.url||"")}" placeholder="https://script.google.com/macros/s/…/exec">
@@ -1575,12 +1641,15 @@ const A={
   tbl(e){UI.tbl=UI.tbl===e.dataset.id?null:e.dataset.id;render()},
   qualy(){UI.draft.qualy=!UI.draft.qualy;render()},
   gcolor(e){const g=(ST.games||[]).find(x=>x.id===e.dataset.id);if(!g)return;const seq=[undefined,"V","A","R"],i=seq.indexOf(g.color);g.color=seq[(i+1)%4];if(!g.color)delete g.color;commit();toast(g.color?"Rival "+COLN[g.color]+" (a mano)":"Color automático")},
-  pickinfo(e){const p=pick(e.dataset.id);if(!p)return;const tpl=isTpl(p),lines=tpl?[...new Set([...(p.lineas||[]),...defLines(p)])].sort((a,b)=>a-b):[];const ln=tpl?String((p.lineas&&p.lineas[0])??lines[0]):"";
+  pickinfo(e){const p=pick(e.dataset.id);if(!p)return;if(isAsk(p)){UI.ps={pid:p.id,op:p.op?0:null,mm:p.mm?"Más":null,j:p.jug&&p.jug.length?p.jug[0]:null,ln:null};openPS();return}const tpl=isTpl(p),lines=tpl?[...new Set([...(p.lineas||[]),...defLines(p)])].sort((a,b)=>a-b):[];const ln=tpl?String((p.lineas&&p.lineas[0])??lines[0]):"";
     sheet(`<h3>${esc(shn(p.teamId))} · ${esc(p.text.replace("__","…"))}</h3>${tpl?`<label class="f" for="plin">Número</label><div class="lines">${lines.map(x=>`<button class="chip" data-act="plset" data-v="${x}">${x}</button>`).join("")}</div><input class="in" id="plin" type="text" inputmode="decimal" autocomplete="off" value="${esc(ln)}" data-pid="${p.id}" style="margin-top:8px">`:""}
       <div id="pist">${pickStatsHtml(p,ln)}</div><div class="row end" style="margin-top:16px"><button class="btn ghost" data-act="closesheet">Cancelar</button><button class="btn pri" id="okbtn">Elegir</button></div>`);
     document.getElementById("okbtn").onclick=()=>{let txt=p.text,lv;if(tpl){const v=num((document.getElementById("plin")||{}).value);if(!(v>=0)){toast("Escribí el número");return}lv=v;txt=p.text.replace("__",String(v))}
       UI.draft.legs.push({pickId:p.id,text:txt,teamId:p.teamId,...(tpl?{linea:lv}:{}),ok:null});closeSheet();render()}},
-  plset(e){const i=document.getElementById("plin");if(!i)return;i.value=e.dataset.v;const p=pick(i.dataset.pid);if(p)document.getElementById("pist").innerHTML=pickStatsHtml(p,i.value)},
+  plset(e){const i=document.getElementById("plin");if(!i)return;i.value=e.dataset.v;const p=pick(i.dataset.pid);if(UI.ps&&p&&isAsk(p)){UI.ps.ln=i.value;openPS();return}if(p)document.getElementById("pist").innerHTML=pickStatsHtml(p,i.value)},
+  psop(e){psKeep();UI.ps.op=+e.dataset.v;UI.ps.ln=null;openPS()},
+  psmm(e){psKeep();UI.ps.mm=e.dataset.v;openPS()},
+  psj(e){psKeep();UI.ps.j=e.dataset.v===""?null:e.dataset.v;openPS()},
   dividir(){const a=liveAttempt("tommy");if(!a||camEstado(a)!=="dividir"||pendingOf("tommy").length)return;const pl=P(),bal=attemptBal(a),rest=r2(bal-pl.ca),cb=liveAttempt("cabo");
     if(pendingOf("cabo").length){toast("Primero resuelve la apuesta de Cabo");return}
     formSheet("Dividir",`<p class="small muted">${cb?`Cabo se retira con ${money(attemptBal(cb))}. `:""}${money(pl.ca)} pasan a un Cabo nuevo y ${money(rest)} vuelven a empezar en Skipper.</p><label class="f">Meta del Cabo nuevo</label><input class="in" name="a" type="text" inputmode="decimal" autocomplete="off" value="${cb&&cb.meta||""}" placeholder="Ej: 550">`,"Dividir",v=>{
@@ -1685,8 +1754,14 @@ function pickFields(p){const tp=p.tipo||(p.text?guessTipo(p.text,p.player):"ata"
   return`<label class="f">Pick</label><input class="in" name="text" value="${esc(p.text)}" placeholder="Más de __ goles del Barça"><div class="row" style="margin-top:6px;flex-wrap:nowrap"><button type="button" class="btn" style="padding:6px 12px;font-size:13px" data-act="pnum">+ Número (__)</button><span class="small muted">El <b>__</b> es donde va el número: lo elegís al apostar. Sin <b>__</b>, el pick va fijo.</span></div>
   <label class="f">Grupo</label><select class="in" name="tipo">${PGRP.map(([k,l])=>`<option value="${k}" ${tp===k?"selected":""}>${l}</option>`).join("")}</select>
   <label class="f">Números rápidos (separados por coma)</label><input class="in" name="lineas" inputmode="decimal" value="${esc((p.lineas||[]).join(", "))}" placeholder="0.5, 1.5, 2.5">
+  <label class="f">Nombre corto (opcional)</label><input class="in" name="name" value="${esc(p.name||"")}" placeholder="Puntos combinados">
+  <label class="f">Jugadores (separados por coma, opcional)</label><input class="in" name="jug" value="${esc((p.jug||[]).join(", "))}" placeholder="Curry, Yaxe, Podz"><p class="small muted" style="margin:4px 0 0">Si ponés jugadores, al apostar te pregunta cuál. En el pick, <b>{J}</b> es donde va el nombre.</p>
+  <label class="row" style="margin-top:12px"><input type="checkbox" name="mm" ${p.mm?"checked":""}> Preguntar “¿Más o menos?” al apostar</label>
   <label class="row" style="margin-top:12px"><input type="checkbox" name="player" ${p.player?"checked":""}> Es estadística de jugador</label>`}
-function pickVals(v){const ls=String(v.lineas||"").split(",").map(x=>num(x)).filter(x=>x>=0);return{text:v.text,tipo:v.tipo,player:!!v.player,lineas:[...new Set(ls)].sort((a,b)=>a-b)}}
+function pickVals(v){const ls=String(v.lineas||"").split(",").map(x=>num(x)).filter(x=>x>=0);const jg=[...new Set(String(v.jug||"").split(",").map(x=>x.trim()).filter(Boolean))];let text=String(v.text||"").trim();
+  if(jg.length&&!/\{J\}/.test(text))text+=" de {J}";if(!jg.length)text=text.replace(/ de \{J\}|\{J\}/g,"").trim();
+  if(v.mm)text=text.replace(/^(m[aá]s|menos) de /i,"");
+  return{text,tipo:v.tipo,player:!!v.player,lineas:[...new Set(ls)].sort((a,b)=>a-b),name:String(v.name||"").trim()||undefined,jug:jg.length?jg:undefined,mm:v.mm?true:undefined}}
 function teamFields(t){return`<label class="f">Nombre</label><input class="in" name="name" value="${esc(t.name)}"><label class="f">Deporte o liga</label><input class="in" name="sport" value="${esc(t.sport)}">
   <label class="f">Tipo</label><select class="in" name="tier"><option value="principal" ${t.tier==="principal"?"selected":""}>Principal</option><option value="auxiliar" ${t.tier==="auxiliar"?"selected":""}>Auxiliar</option></select>`}
 
@@ -1694,7 +1769,7 @@ document.addEventListener("click",ev=>{
   const tb=ev.target.closest("[data-tab]");if(tb){if(tb.dataset.tab!==UI.tab||tb.dataset.tab!=="picks")UI.team=null;else UI.team=null;UI.tab=tb.dataset.tab;UI.detail=null;if(UI.tab==="apostar"&&!UI.draft)UI.draft=newDraft();render();scrollTo(0,0);return}
   const e=ev.target.closest("[data-act]");if(!e)return;const f=A[e.dataset.act];if(f)f(e,ev)});
 document.addEventListener("input",ev=>{const e=ev.target;
-  if(e.id==="plin"){const p=pick(e.dataset.pid),x=document.getElementById("pist");if(p&&x)x.innerHTML=pickStatsHtml(p,e.value);return}
+  if(e.id==="plin"){const p=pick(e.dataset.pid),x=document.getElementById("pist");if(p&&isAsk(p)&&UI.ps){UI.ps.ln=e.value;if(x)x.innerHTML=psStats(p,UI.ps,e.value);return}if(p&&x)x.innerHTML=pickStatsHtml(p,e.value);return}
   if(e.dataset.bind){if(e.dataset.bind==="ret"){(UI.resolve[e.dataset.id]||(UI.resolve[e.dataset.id]={})).ret=e.value;return}
     UI.draft[e.dataset.bind]=e.value;if(e.dataset.bind!=="custom")updDyn()}});
 document.addEventListener("change",ev=>{const e=ev.target;
