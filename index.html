@@ -1082,6 +1082,7 @@ function migFix45(){const s=ST.settings;if(s.fix45)return false;s.fix45=true;s.r
   ST.moves.push({id:uid(),date:"2026-12-23",type:"entrada",method:"tommy",amount:75.85,note:`Inicio ciclo ${n}`});
   ST.moves.push({id:uid(),date:"2026-12-23",type:"entrada",method:"ragnar",amount:25,note:"Bolsa de Rico"});
   return true}
+function migDesc49(){const s=ST.settings;if(s.desc49)return false;s.desc49=true;s.descanso="";ST.rules=(ST.rules||[]).filter(r=>r.id!=="r3_21");return true}
 function migTeams48(){const s=ST.settings;if(s.teams48)return false;s.teams48=true;
   const add=(id,name)=>{if(!ST.teams.some(t=>tkey(t.id)===id))ST.teams.push({id,name,sport:"Fútbol",tier:"auxiliar"})};add("chelsea","Chelsea");add("leipzig","RB Leipzig");
   const SEC=["boca","fas","cruzazul","miami","santos","nacional","como","chelsea","leipzig"];
@@ -1160,7 +1161,7 @@ function migTeams42(){const s=ST.settings;if(s.teams42)return false;s.teams42=tr
   P("Más de __ goles de Nacional","ata");P("Más de __ goles en el partido","total");P("Menos de __ goles en el partido","total");
   P("Más de __ remates de Nacional","rem");P("Más de __ remates al arco de Nacional","rem");P("Más de __ faltas en el partido","fal");P("Handicap +__ de Nacional","hcp");
   return true}
-function migrate(){if(!ST)return false;let r=migRules();if(migRules46())r=true;if(migTeams45())r=true;if(migPicks45())r=true;if(migFix45())r=true;if(migPicks47())r=true;if(migTeams48())r=true;if(migTeams42())r=true;if(migTeams41())r=true;if(migFix40())r=true;if(migQatar39())r=true;if(migTeams37())r=true;if(migHcp36())r=true;if(migPW35())r=true;if(migRules9())r=true;if(migPicks33())r=true;if(migRules8())r=true;if(migPicks32())r=true;if(migPlan5())r=true;if(migRules6())r=true;if(migRules7())r=true;if(!ST.settings.undoAnadir){const n0=ST.moves.length;ST.moves=ST.moves.filter(mv=>!/^Añadido al intento|^Saldo de Bet365 que no estaba en la app/.test(mv.note||""));ST.settings.undoAnadir=true;r=true}if(!ST.settings.rules4){const x=ST.rules.find(q=>/En Cabo s[ií] se permiten/.test(q.text));if(x)x.text="En Rico sí se permiten estadísticas de jugadores. En Skipper, Kowalski y Cabo no (salvo de los Warriors).";ST.settings.rules4=true;r=true}return migrate0()||r}
+function migrate(){if(!ST)return false;let r=migRules();if(migRules46())r=true;if(migTeams45())r=true;if(migPicks45())r=true;if(migFix45())r=true;if(migPicks47())r=true;if(migTeams48())r=true;if(migDesc49())r=true;if(migTeams42())r=true;if(migTeams41())r=true;if(migFix40())r=true;if(migQatar39())r=true;if(migTeams37())r=true;if(migHcp36())r=true;if(migPW35())r=true;if(migRules9())r=true;if(migPicks33())r=true;if(migRules8())r=true;if(migPicks32())r=true;if(migPlan5())r=true;if(migRules6())r=true;if(migRules7())r=true;if(!ST.settings.undoAnadir){const n0=ST.moves.length;ST.moves=ST.moves.filter(mv=>!/^Añadido al intento|^Saldo de Bet365 que no estaba en la app/.test(mv.note||""));ST.settings.undoAnadir=true;r=true}if(!ST.settings.rules4){const x=ST.rules.find(q=>/En Cabo s[ií] se permiten/.test(q.text));if(x)x.text="En Rico sí se permiten estadísticas de jugadores. En Skipper, Kowalski y Cabo no (salvo de los Warriors).";ST.settings.rules4=true;r=true}return migrate0()||r}
 function migrate0(){
   if(ST.settings.seedTeams2&&!ST.settings.seedTeams3){const nk=NEW_TEAMS.map(x=>x[0]);
     for(const t of ST.teams){const k=tkey(t.id);if(!nk.includes(k))continue;t.tier="principal";
@@ -1465,7 +1466,7 @@ function viewMas(){return`<h1>Más</h1><div class="menu">
   <button data-tab="dinero">Entradas y salidas de dinero <span>${ST.moves.length}</span></button>
   <button data-tab="ajustes">Ajustes <span>tema, cuotas del día, calendario</span></button>
   <button data-tab="drive">Google Drive <span>${DRIVE?"conectado":"sin conectar"}</span></button>
-  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 48 · Secundarios y sugerencias</p>`}
+  <button data-tab="respaldo">Respaldo <span>exportar o importar</span></button></div><p class="small muted" style="text-align:center;margin-top:16px">Versión 49 · Sin día de descanso</p>`}
 function viewDrive(){const bk=ST?back:`<button class="back" data-tab="inicio">‹ Volver</button>`;
   return bk+`<h1>Google Drive</h1><p class="muted">Tus datos se guardan en tu Drive, en la carpeta “Operación Sueldo extra”, con una copia de respaldo por día. Si pierdes el celular, instalas la app en otro y te conectas con estos mismos datos.</p>
   <label class="f">Dirección del script (termina en /exec)</label><input class="in" id="durl" autocomplete="off" value="${esc(DRIVE?.url||"")}" placeholder="https://script.google.com/macros/s/…/exec">
